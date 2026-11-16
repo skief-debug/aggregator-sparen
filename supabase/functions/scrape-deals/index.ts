@@ -12,7 +12,8 @@ const supabase = createClient(
 
 const MARKTGURU_API_KEY = "8Kk+pmbf7TgJ9nVj2cXeA7P5zBGv8iuutVVMRfOfvNE=";
 const MARKTGURU_CLIENT_KEY = "FtBfWwvvo8TcBpzGO5lHmTGi68ayFC/DTT4YPQuXcTA=";
-const ZIP_CODE = "50667";
+// Region of the user (Wadersloh). Decides e.g. ALDI NORD vs. ALDI SÜD.
+const ZIP_CODE = "59329";
 const LIMIT_PER_PAGE = 200;
 
 const MG_HEADERS = {
@@ -29,7 +30,7 @@ const MG_STORE_CONFIGS = [
   { slug: "penny",    marktguruId: 126765, name: "Penny" },
   { slug: "kaufland", marktguruId: 126654, name: "Kaufland" },
   { slug: "netto",    marktguruId: 126735, name: "Netto MD" },
-  { slug: "aldi",     marktguruId: 127153, name: "ALDI" },
+  { slug: "aldi",     marktguruId: 127139, name: "ALDI NORD" }, // 127153 = ALDI SÜD (not in 59329)
 ];
 
 // ─── Category Normalization ────────────────────────────────────────────────

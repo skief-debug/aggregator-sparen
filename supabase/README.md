@@ -2,7 +2,7 @@
 
 ## Data pipeline
 ```
-pg_cron  (Sun + Wed, 05:00 UTC)
+pg_cron  (daily, 04:00 UTC)
   -> public.run_scrapers()            (sends HTTP requests via pg_net)
      -> functions/scrape-deals?store=lidl|penny|netto|aldi   (Marktguru API)
      -> functions/scrape-kaufland                            (filiale.kaufland.de, this + next week)
