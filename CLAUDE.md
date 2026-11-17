@@ -1,0 +1,40 @@
+# SparGator – Projektkontext
+
+## Produktvision (der Kern, an dem sich jede Entscheidung misst)
+SparGator führt die Wochenangebote aller Supermärkte (aktuell Lidl, ALDI NORD, Penny, Netto, Kaufland; später z. B. REWE)
+**in einer gemeinsamen Produktlogik** zusammen. Das ist der Mehrwert und das MVP:
+
+- Suche „Brokkoli“ → alle Brokkoli-Angebote **aller** Läden nebeneinander.
+- Suche „Steak“ → zuerst direkte Treffer (Steak), dann verwandte (Rind), dann die Oberkategorie (Fleisch);
+  z. B. Putensteak erscheint, Hähnchenschenkel weiter unten. Ranking in Stufen A (Produkttyp) → B (Unterkategorie) → C (Kategorie).
+- Gleiche Filter für alle Läden: Jeder Markt benennt Produkte anders („Rinderhack“ vs. „Hackfleisch gemischt“),
+  in der App landen sie unter **derselben** Kategorie. Andere Prospekt-Apps mischen die Läden nicht – genau das tun wir.
+- Zwei-Wochen-Planung: Angebote dieser **und** nächster Woche vergleichbar („Steaks nächste Woche -30 % → jetzt nur 1 kaufen“).
+- Später: persönliche Wochenberichte (Ernährungsziel, feste Einkaufsliste, bevorzugte Läden), Monetarisierung als Abo.
+
+## Daten-Pipeline (Supabase-Projekt „SparGator“, ref `xjufavghsfvhltqonhkp`)
+Details: `supabase/README.md`. Kurz:
+- `pg_cron` täglich 04:00 UTC → `public.run_scrapers()` → Edge Functions → Tabelle `deals` → View `deals_with_store` → App.
+- Pro Markt ein Lese-Modul, alle liefern dasselbe `deals`-Format (Titel, Marke, Preis, Streichpreis, Grundpreis, Bild, gültig von/bis).
+- Region: PLZ **59329** (Wadersloh) → **ALDI NORD**, nicht ALDI SÜD.
+- Quellen-Strategie: so weit möglich **direkt vom Supermarkt** (Kaufland ✅). Marktguru-API nur als Übergang/Fallback
+  (rechtlich heikel für Vermarktung, liefert Kaufland/ALDI-NORD-Kacheln nicht). Netto blockt Server-Zugriffe (Akamai).
+- Schutzregel: Liefert eine Quelle (fast) nichts, bleiben die alten Daten stehen – die App wird nie leer.
+- Daten sind in deutscher Zeit (Marktguru liefert UTC, Montag 00:00 = Sonntag 23:00Z).
+
+## Kategorisierung (geplant, nicht gebaut)
+- KI wird **nur** zum Einordnen/Clustern der Kacheln genutzt, nicht zum Auslesen der Prospekte.
+- 3 Stufen: Gedächtnis (Produkt schon bekannt) → deterministische Regeln → KI nur für den Rest (Text, keine Bilder).
+- Pro Produkt: 1 Hauptkategorie + 1 Unterkategorie (Filter), Produkttyp + Tags (Suche, z. B. `vegan`, `proteinreich`).
+- Unterkategorien-Basis: die Liste in der View `deals_with_store` (`category_order`).
+- Manuelle Korrekturen überschreiben KI dauerhaft. Ziel ≥ 99 % korrekt, gemessen an Stichproben.
+
+## App
+- Expo / React Native unter `apps/mobile`. Liest `deals_with_store` mit dem öffentlichen Anon-Key (RLS: nur lesen).
+- Prospekte-Tab lädt die Prospekte zum Durchblättern live von Marktguru (`app/(tabs)/prospekte.tsx`).
+- Releases: Tag `v*` → GitHub Action baut APK → Auto-Updater in der App (`UPDATE_LOGIC.md`).
+- Backend-Änderungen (Supabase) wirken sofort, ohne App-Update.
+
+## Arbeitsweise
+- Nutzer will lernen: Schlussfolgerungen logisch herleiten, direkt auf den Punkt, 1–2 Schritte vorausdenken.
+- Erst planen, dann nach Freigabe umsetzen, wenn es um größere Bausteine geht (z. B. KI-Kategorisierung).

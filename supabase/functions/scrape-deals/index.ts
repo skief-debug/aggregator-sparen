@@ -30,7 +30,7 @@ const MG_STORE_CONFIGS = [
   { slug: "penny",    marktguruId: 126765, name: "Penny" },
   { slug: "kaufland", marktguruId: 126654, name: "Kaufland" },
   { slug: "netto",    marktguruId: 126735, name: "Netto MD" },
-  { slug: "aldi",     marktguruId: 127139, name: "ALDI NORD" }, // 127153 = ALDI SÜD (not in 59329)
+  { slug: "aldi",     marktguruId: 127139, name: "ALDI NORD" }, // not scheduled: ALDI comes from scrape-aldi (127153 = ALDI SÜD)
 ];
 
 // ─── Category Normalization ────────────────────────────────────────────────
