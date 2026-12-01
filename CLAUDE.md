@@ -14,7 +14,7 @@ SparGator führt die Wochenangebote aller Supermärkte (aktuell Lidl, ALDI NORD,
 
 ## Daten-Pipeline (Supabase-Projekt „SparGator“, ref `xjufavghsfvhltqonhkp`)
 Details: `supabase/README.md`. Kurz:
-- `pg_cron` täglich 04:00 UTC → `public.run_scrapers()` → Edge Functions → Tabelle `deals` → View `deals_with_store` → App.
+- **Scraper pausiert seit 01.12.2026** (Cron-Job `scrape-deals-daily` inaktiv). `pg_cron` täglich 04:00 UTC → `public.run_scrapers()` → Edge Functions → Tabelle `deals` → View `deals_with_store` → App.
 - Pro Markt ein Lese-Modul, alle liefern dasselbe `deals`-Format (Titel, Marke, Preis, Streichpreis, Grundpreis, Bild, gültig von/bis).
 - Region: PLZ **59329** (Wadersloh) → **ALDI NORD**, nicht ALDI SÜD.
 - Quellen-Strategie: so weit möglich **direkt vom Supermarkt** (Kaufland ✅). Marktguru-API nur als Übergang/Fallback
