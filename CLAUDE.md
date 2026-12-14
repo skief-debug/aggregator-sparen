@@ -10,6 +10,9 @@ SparGator führt die Wochenangebote aller Supermärkte (aktuell Lidl, ALDI NORD,
 - Gleiche Filter für alle Läden: Jeder Markt benennt Produkte anders („Rinderhack“ vs. „Hackfleisch gemischt“),
   in der App landen sie unter **derselben** Kategorie. Andere Prospekt-Apps mischen die Läden nicht – genau das tun wir.
 - Zwei-Wochen-Planung: Angebote dieser **und** nächster Woche vergleichbar („Steaks nächste Woche -30 % → jetzt nur 1 kaufen“).
+- **Geschäftsmodell: neutral, nutzerfinanziert.** Der Kunde zahlt (Abo 5–10 €/Monat) für Zeit- und Geldersparnis.
+  Keine Werbung, keine gekauften Platzierungen, keine Empfehlung „geh lieber zu Penny“ – nur vollständige, neutrale Darstellung
+  plus Werkzeuge (Filter, eigene Listen, gespeicherte Suchen). Fertiges Produkt statt „bau dir das selbst mit KI“.
 - Später: persönliche Wochenberichte (Ernährungsziel, feste Einkaufsliste, bevorzugte Läden), Monetarisierung als Abo.
 
 ## Aktueller Fokus: UX-Umbau zum MVP
@@ -39,6 +42,7 @@ Details: `supabase/README.md`. Kurz:
 - Expo / React Native unter `apps/mobile`. Liest `deals_with_store` mit dem öffentlichen Anon-Key (RLS: nur lesen).
 - Prospekte-Tab lädt die Prospekte zum Durchblättern live von Marktguru (`app/(tabs)/prospekte.tsx`).
 - Releases: Tag `v*` → GitHub Action baut APK → Auto-Updater in der App (`UPDATE_LOGIC.md`).
+  Achtung: Der Action-Schritt „Build APK (Local)“ schlägt seit 10/2026 fehl; v1.0.7/v1.0.8 wurden manuell gebaut und hochgeladen.
 - Backend-Änderungen (Supabase) wirken sofort, ohne App-Update.
 
 ## Arbeitsweise
