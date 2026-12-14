@@ -12,6 +12,12 @@ SparGator führt die Wochenangebote aller Supermärkte (aktuell Lidl, ALDI NORD,
 - Zwei-Wochen-Planung: Angebote dieser **und** nächster Woche vergleichbar („Steaks nächste Woche -30 % → jetzt nur 1 kaufen“).
 - Später: persönliche Wochenberichte (Ernährungsziel, feste Einkaufsliste, bevorzugte Läden), Monetarisierung als Abo.
 
+## Aktueller Fokus: UX-Umbau zum MVP
+Verbindlicher Plan: `docs/ux-plan.md` (Kurator-Prinzip, Laden-Dropdown mit Favoriten, „Meine Suchen“,
+Wochen-Vorschau mit Platzhaltern, kein Store-übergreifendes Merging, Einkaufsliste nach Markt/Woche).
+Vorgehen: klickbare Prototypen (Artefakte, Varianten-Umschalter, echte Daten) → Nutzer wählt → Umsetzung in `apps/mobile`.
+Danach: Login, kurzes Onboarding, Free + Paywall (Pro nur für messbaren Spar-Mehrwert), Store-Launch, Investoren.
+
 ## Daten-Pipeline (Supabase-Projekt „SparGator“, ref `xjufavghsfvhltqonhkp`)
 Details: `supabase/README.md`. Kurz:
 - `pg_cron` täglich 04:00 UTC → `public.run_scrapers()` → Edge Functions → Tabelle `deals` → View `deals_with_store` → App.
