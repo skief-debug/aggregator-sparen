@@ -5,7 +5,8 @@ Rolle: Du bist ein erfahrener Rechercheur für deutsches und EU-IT-Recht, Urhebe
 ## Kontext: Was wir bauen
 - Smartphone-App (Android, später iOS) für Deutschland, die die Wochenangebote mehrerer Supermärkte (Lidl, ALDI NORD, Penny, Netto Marken-Discount, Kaufland; später z. B. REWE, Edeka) in einer gemeinsamen, neutralen Ansicht zusammenführt.
 - Kernnutzen: Suche und Filter über alle Läden (z. B. „Brokkoli“ → alle Brokkoli-Angebote aller Läden), Vergleich dieser und nächster Woche, eigene Einkaufslisten, gespeicherte Suchen.
-- Geschäftsmodell: Abo (ca. 5–10 €/Monat), nutzerfinanziert. Keine Werbung, keine bezahlten Platzierungen, keine Empfehlung eines bestimmten Ladens.
+- Geschäftsmodell: Freemium. Free-Version mit allgemeiner Werbung (z. B. Google AdMob), Pro-Abo (~5 €/Monat, über RevenueCat oder Superwall) ohne Werbung und mit Zusatzfunktionen. Keine bezahlten Platzierungen von Händlern, keine Empfehlung eines bestimmten Ladens.
+- Login über Supabase Auth (E-Mail/Passwort, Google, später Apple), Datenbank Supabase (EU). Android-APK zuerst, später Google Play und Apple App Store.
 - Daten werden jede Woche neu erhoben (Angebote ändern sich wöchentlich), täglich automatisiert abgerufen, in einer eigenen Datenbank gespeichert und in der App angezeigt.
 
 ## Aktuelle Datenquellen (Ist-Zustand, technisch)
@@ -40,7 +41,17 @@ Rolle: Du bist ein erfahrener Rechercheur für deutsches und EU-IT-Recht, Urhebe
 15. Partnerschaften mit Händlern: Realistisch für ein werbefreies, nutzerfinanziertes Modell? Welche Argumente/Modelle funktionieren (z. B. Affiliate, anonyme Nachfrage-Insights)?
 16. Gibt es Präzedenzfälle, in denen Händler oder Prospekt-Plattformen gegen Aggregatoren/Scraper vorgegangen sind (Abmahnungen, Urteile, Vergleiche)? Was war die typische Konsequenz (Unterlassung, Schadensersatz, Höhe)?
 
-### E. App-Store und Datenschutz (kurz)
+### E. Werbung, Login, App-Stores, Datenschutz
+19. Werbung (AdMob o. ä.) in einer App, die Händlerdaten zeigt: Ändert Werbung die rechtliche Bewertung der Datennutzung (kommerzielle Verwertung, UWG)? Was, wenn Werbenetzwerke Anzeigen von Supermärkten ausspielen (Neutralität, Ausschluss von Kategorien)?
+20. Consent für Werbung (TTDSG/TDDDG § 25, DSGVO, Consent-Banner/CMP, personalisierte vs. nicht personalisierte Anzeigen), Pflichtangaben.
+21. Abo-Recht: Kündigungsbutton, Preisangaben im Abo, Widerrufsrecht bei In-App-Käufen über Google/Apple, Pflichtangaben auf der Paywall.
+22. Login und Konto: Pflichten zu Kontolöschung und Datenexport (DSGVO Art. 17/20, Google-Play- und Apple-Vorgaben zur Kontolöschung in der App).
+
+### F. Datenfeed und Anfragen an Händler
+23. Erstelle eine Liste der zuständigen Stellen/Kontakte (Presse, Partnerschaften, Digital/E-Commerce) bei Lidl, ALDI NORD, Penny (REWE Group), Netto Marken-Discount (Edeka), Kaufland sowie bei Datenanbietern (Marktguru, Offerista/Bonial/kaufDA u. a.), soweit öffentlich auffindbar.
+24. Entwirf eine kurze, professionelle Anfrage-E-Mail (Deutsch), mit der wir um Erlaubnis oder Lizenz für die Nutzung der Angebotsdaten bitten.
+
+### G. App-Store und Datenschutz (kurz)
 17. Apple App Store / Google Play: Richtlinien zu Inhalten Dritter und geistigem Eigentum – was verlangen sie bei aggregierten Händlerdaten?
 18. DSGVO nur für Nutzerdaten (Konto, Listen, Präferenzen): Mindestanforderungen für ein MVP mit Abo (Supabase in der EU, RevenueCat).
 
@@ -51,4 +62,12 @@ Rolle: Du bist ein erfahrener Rechercheur für deutsches und EU-IT-Recht, Urhebe
 4. **Rote Zone:** was wir sofort lassen oder umbauen sollten.
 5. **Optionen für eine saubere Datenquelle** mit Vor-/Nachteilen und groben Kosten.
 6. **Fragenliste für den Fachanwalt** (IT-/Urheber-/Wettbewerbsrecht), priorisiert, plus grobe Kosten einer solchen Erstberatung.
-7. Alle Quellen mit Link; Urteile mit Gericht, Datum, Aktenzeichen. Wo du dir unsicher bist, schreibe das ausdrücklich.
+7. Kontaktliste und E-Mail-Entwurf (Fragen 23–24).
+8. Alle Quellen mit Link; Urteile mit Gericht, Datum, Aktenzeichen. Wo du dir unsicher bist, schreibe das ausdrücklich.
+
+## Ablage des Ergebnisses (wichtig)
+- Schreibe das vollständige Ergebnis als Markdown in **`docs/research/rechtliche-pruefung.md`** im GitHub-Repo `skief-debug/aggregator-sparen`
+  (Branch `master`), wenn du Schreibzugriff hast. Sonst gib es als ein einziges Markdown-Dokument aus, das ich dort ablege.
+- Ergänze in `docs/roadmap.md` unter „Offene Recherchen“ das Datum und hake den Punkt ab.
+- Lies vorher `CLAUDE.md` im Repo, um den Projektkontext zu kennen. Wenn du beim Recherchieren auf neue offene Fragen stößt, liste sie am Ende
+  unter „Offene Folgefragen“ und beantworte sie, soweit möglich, selbst in einer zweiten Runde.

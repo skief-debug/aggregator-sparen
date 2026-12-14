@@ -10,9 +10,10 @@ SparGator führt die Wochenangebote aller Supermärkte (aktuell Lidl, ALDI NORD,
 - Gleiche Filter für alle Läden: Jeder Markt benennt Produkte anders („Rinderhack“ vs. „Hackfleisch gemischt“),
   in der App landen sie unter **derselben** Kategorie. Andere Prospekt-Apps mischen die Läden nicht – genau das tun wir.
 - Zwei-Wochen-Planung: Angebote dieser **und** nächster Woche vergleichbar („Steaks nächste Woche -30 % → jetzt nur 1 kaufen“).
-- **Geschäftsmodell: neutral, nutzerfinanziert.** Der Kunde zahlt (Abo 5–10 €/Monat) für Zeit- und Geldersparnis.
-  Keine Werbung, keine gekauften Platzierungen, keine Empfehlung „geh lieber zu Penny“ – nur vollständige, neutrale Darstellung
-  plus Werkzeuge (Filter, eigene Listen, gespeicherte Suchen). Fertiges Produkt statt „bau dir das selbst mit KI“.
+- **Geschäftsmodell: Freemium, neutral.** Free mit allgemeiner Werbung (z. B. Google AdMob); Pro-Abo (Ziel ~5 €/Monat)
+  entfernt Werbung und schaltet Pro-Funktionen frei (mehr gespeicherte Suchen/Listen usw.). Kunde zahlt für Zeit- und Geldersparnis.
+  Neutralität bleibt: keine gekauften Platzierungen, keine Empfehlung „geh lieber zu Penny“. Fertiges Produkt statt „bau dir das selbst mit KI“.
+  Roadmap: `docs/roadmap.md`.
 - Später: persönliche Wochenberichte (Ernährungsziel, feste Einkaufsliste, bevorzugte Läden), Monetarisierung als Abo.
 
 ## Aktueller Fokus: UX-Umbau zum MVP
@@ -44,6 +45,11 @@ Details: `supabase/README.md`. Kurz:
 - Releases: Tag `v*` → GitHub Action baut APK → Auto-Updater in der App (`UPDATE_LOGIC.md`).
   Achtung: Der Action-Schritt „Build APK (Local)“ schlägt seit 10/2026 fehl; v1.0.7/v1.0.8 wurden manuell gebaut und hochgeladen.
 - Backend-Änderungen (Supabase) wirken sofort, ohne App-Update.
+
+## Zusammenarbeit mehrerer KI-Agenten
+- **Diese Datei ist die einzige Quelle der Wahrheit.** `AGENTS.md` und `GEMINI.md` verweisen nur hierher.
+- Pläne, Entscheidungen, Recherchen liegen in `docs/` (nicht nur im Chat). Jeder Agent liest vor der Arbeit CLAUDE.md + `docs/roadmap.md`
+  und hakt dort erledigte Punkte ab.
 
 ## Arbeitsweise
 - Nutzer will lernen: Schlussfolgerungen logisch herleiten, direkt auf den Punkt, 1–2 Schritte vorausdenken.

@@ -33,12 +33,14 @@ Persönlicher Einkaufs-Kurator: maximale Reduktion von visuellem Rauschen. Nutze
 1. Laden-Auswahl (Dropdown, Multi-Select)  2. Übergang „Meine Suchen“ → Feed  3. Hinweise fehlende Wochen-Daten
 4. Kachel-Hierarchie (Rabatt, Ablaufdatum)  5. Einkaufsliste (Markt-Trenner, Swipe-Feedback)
 
-## Offene Fragen (werden über die Prototypen entschieden)
-1. Name: aggreGATOR (Plan) vs. SparGator (app.json)
-2. Dropdown = dauerhafte Favoriten oder temporärer Filter innerhalb der Favoriten?
-3. Suche nur in Favoriten oder in allen Läden (Vision: „Brokkoli → alle Läden“)?
-4. „Manuelle Kategorisierung“ = eigene Kategorienliste, automatische Einordnung?
-5. „Meine Suchen“ wöchentlich neu ausgewertet, mit Suchbegriff? (Grundlage für Pro-Preisalarm)
-6. Abgelaufene Listen-Artikel: ausgrauen / entfernen / warnen? Abhaken zusätzlich zu Wischen?
-7. Tabs: Entdecken · Meine Suchen · Liste · Prospekte?
-8. Login / Onboarding / Paywall in dieser Runde?
+## Geklärte Fragen (12/2026)
+1. Name: egal, später festlegen.
+2. Läden: Herz = Favoriten. Im Discovery-Tab (unten links) Favoriten mit einem Tipp alle wählen, einzelne ab-/zuwählen
+   oder weitere Läden dazunehmen. Auswahl wird gespeichert.
+3. Suche: über die aktuell gewählten Läden (Details beim Prototyp).
+4. Kategorisierung (Produkt-Routing: Aufschnitt/Fleisch/roh/fertig …): später, nicht parallel zum UX-Umbau.
+5. Meine Suchen: gespeicherte Filter-Sets, ohne Suchbegriff, ohne agentische KI. Details beim Prototyp.
+6. Abgelaufene Angebote verschwinden (auch von der Liste). Einkaufsliste (Tab unten rechts davon): Abhaken + Wegwischen,
+   genaue Gesten beim Prototyp.
+7. 5 Tabs: Discovery (links) · … · Meine Suchen (Mitte) · Einkaufsliste · Menü/Account (rechts).
+8. Login/Onboarding/Paywall: nach dem UX-Umbau (siehe `docs/roadmap.md`).
