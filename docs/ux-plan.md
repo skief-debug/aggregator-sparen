@@ -22,6 +22,13 @@ Persönlicher Einkaufs-Kurator: maximale Reduktion von visuellem Rauschen. Nutze
 7. **Einkaufsliste:** gruppiert nach Markt (kein Marktname auf der Kachel), darin nach Woche (aktuell / nächste).
    Kachel: Bild, exakte Bezeichnung, Gültigkeit. Wischen rechts→links entfernt; Button „Liste leeren“.
 
+## Entschieden über Prototypen
+- **Kachel (12/2026):** Variante 1 „Klassisch“ (Bild, Rabatt-Badge oben links, Laden-Chip, Preis groß, Streichpreis, „bis Sa“).
+  Dazu **umschaltbare Dichte**: 2 Spalten (Variante 1) oder 3 Spalten (Variante 8 „Dichtes Raster“), Wahl wird gespeichert.
+  Verworfen: 2–7, 9, 10 (u. a. Laden-Kopf, weil 5 Ladenfarben mit dem Rabatt konkurrieren).
+- **Filter/Läden-Auswahl wird gespeichert:** App öffnet so, wie der Nutzer sie verlassen hat.
+- **Tabs: 5**, Discovery unten links, „Meine Suchen“ unten in der Mitte (gespeicherte Filter-Sets, z. B. „Süßigkeiten“).
+
 ## Prototyp-Challenge (Artefakte, je 10 Varianten)
 1. Laden-Auswahl (Dropdown, Multi-Select)  2. Übergang „Meine Suchen“ → Feed  3. Hinweise fehlende Wochen-Daten
 4. Kachel-Hierarchie (Rabatt, Ablaufdatum)  5. Einkaufsliste (Markt-Trenner, Swipe-Feedback)
