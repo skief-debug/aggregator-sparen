@@ -96,9 +96,10 @@ type SparGatorStore = {
 
 // Build Supabase query with active filters applied server-side
 const DEAL_COLUMNS = [
-  'id', 'store_id', 'title', 'brand', 'price', 'original_price',
+  'id', 'store_id', 'title', 'brand', 'subtitle', 'price', 'original_price', 'app_price',
   'discount_pct', 'image_url', 'valid_from', 'valid_to', 'timing_tag',
-  'category', 'tags', 'price_per_unit_label', 'is_app_exclusive', 'is_non_food',
+  'category', 'subcategory', 'tags', 'price_per_unit_label', 'is_app_exclusive', 'is_non_food',
+  'scraped_at', 'source_url', 'reference_price_type', 'app_price_condition',
   'store_name', 'store_slug', 'store_color', 'store_text_color',
 ].join(', ');
 

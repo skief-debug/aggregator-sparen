@@ -8,8 +8,10 @@ Jeder Agent: erledigte Punkte abhaken (`[x]`), neue Erkenntnisse mit Datum ergä
 - [x] Gemeinsame Kategorisierung (Regeln) für alle Märkte
 - [x] robots.txt dokumentiert (`docs/datenquellen.md`)
 - [x] Penny direkt (schema.org-Daten der regionalen Angebotsseite, inkl. nächster Woche)
-- [ ] Lidl direkt (Kategorie-Seiten statt Prospekt)
-- [ ] App: Prospekte-Tab ohne Marktguru, Grundpreis neben Preis, Streichpreis nur bei `lowest_30d`, Quelle/Stand/Melde-Button
+- [x] Lidl geprüft: Lebensmittel-Angebote nicht öffentlich als Kacheln → vorerst nicht dabei
+- [x] App: Prospekte-Tab ohne Marktguru, Grundpreis neben Preis, Streichpreis nur bei `lowest_30d`, Quelle/Stand/Melde-Button (Code fertig, noch kein Release)
+- [ ] App: Lidl/Netto-Filter in der App als „derzeit nicht verfügbar“ kennzeichnen
+- [ ] Erweiterte Kategorie-Regeln + `discount_pct` nur bei `lowest_30d` in Kaufland/ALDI-Scraper deployen
 - [ ] TDM-Vorbehalt je Händler prüfen, Takedown-Kontakt
 
 ## Woche 2: Recht/Auth/Monetarisierung

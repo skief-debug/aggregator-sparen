@@ -49,6 +49,10 @@ export type Deal = {
   is_junk_food: boolean;
   is_alcohol: boolean;
   scraped_at: string;
+  subcategory?: string | null;
+  source_url?: string | null;
+  reference_price_type?: 'lowest_30d' | 'uvp' | null;
+  app_price_condition?: string | null;
   // Joined
   store?: Store;
 };

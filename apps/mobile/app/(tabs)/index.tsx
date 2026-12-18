@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image as ExpoImage } from 'expo-image';
+import { euro, hasReferencePrice, discountPct, basePrice, cardPrice } from '@/lib/pricing';
 import { Ionicons } from '@expo/vector-icons';
 import { useSparGatorStore, Category, TimingFilter, StoreSlug, Deal } from '@/lib/store';
 import { useRouter } from 'expo-router';
@@ -146,9 +147,9 @@ const DealCard = React.memo(({
         )}
 
         {/* Discount badge */}
-        {(deal.discount_pct ?? 0) > 0 && (
+        {discountPct(deal) > 0 && (
           <View style={styles.discountBadge}>
-            <Text style={styles.discountBadgeText}>-{deal.discount_pct}%</Text>
+            <Text style={styles.discountBadgeText}>-{discountPct(deal)}%</Text>
           </View>
         )}
 
@@ -181,20 +182,17 @@ const DealCard = React.memo(({
         </Text>
 
         <View style={styles.priceRow}>
-          {deal.original_price ? (
-            <Text style={styles.oldPrice}>
-              {deal.original_price.toFixed(2).replace('.', ',')} €
-            </Text>
+          {hasReferencePrice(deal) ? (
+            <Text style={styles.oldPrice}>{euro(deal.original_price)}</Text>
           ) : null}
-          <Text style={styles.dealPrice}>
-            {(deal.price ?? 0).toFixed(2).replace('.', ',')} €
-          </Text>
+          <Text style={styles.dealPrice}>{euro(deal.price ?? 0)}</Text>
+          {basePrice(deal) ? (
+            <Text style={styles.unitPriceText} numberOfLines={1}>({basePrice(deal)})</Text>
+          ) : null}
         </View>
 
-        {deal.price_per_unit_label ? (
-          <Text style={styles.unitPriceText} numberOfLines={1}>
-            {deal.price_per_unit_label}
-          </Text>
+        {cardPrice(deal) ? (
+          <Text style={styles.unitPriceText} numberOfLines={2}>{cardPrice(deal)}</Text>
         ) : null}
 
         {validityLabel ? (
@@ -755,7 +753,7 @@ const styles = StyleSheet.create({
   // Card details
   cardDetails: { padding: 10, gap: 3 },
   productTitle: { fontSize: 13, fontWeight: '700', color: '#F8FAFC', lineHeight: 17, minHeight: 34 },
-  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 2 },
+  priceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6, marginTop: 2 },
   oldPrice: { fontSize: 12, color: '#64748B', textDecorationLine: 'line-through' },
   dealPrice: { fontSize: 17, fontWeight: '900', color: '#F8FAFC' },
   unitPriceText: { fontSize: 10, color: '#94A3B8' },

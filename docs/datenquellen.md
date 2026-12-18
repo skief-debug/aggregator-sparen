@@ -15,7 +15,7 @@
 | Kaufland | filiale.kaufland.de/angebote/aktuelle-woche.html + naechste-woche.html (HTML-Kacheln) | erlaubt; gesperrt nur `/angebote/*/detail` (nutzen wir nicht) | ✅ aktiv |
 | ALDI NORD | aldi-nord.de/angebote.html (eingebettetes JSON `__NEXT_DATA__`) | erlaubt; gesperrt nur `?filters` u. a. | ✅ aktiv (nur aktuelle Woche) |
 | Penny | `/.rest/market` → Region der Filiale Wadersloh (230430) → penny.de/angebote/<Region>, schema.org-JSON-LD (Name, Packung, Grundpreis, Preis, Gültigkeit, Bild, Produkt-URL) | `Allow: /` | ✅ aktiv inkl. nächster Woche (kein Streichpreis auf der Seite) |
-| Lidl | lidl.de | erlaubt; gesperrt u. a. `search?q=`, `?offset=`, `?id=` | 🔧 Wochenangebote fast nur im Prospekt-Viewer (tabu); Kategorie-Seiten offen |
+| Lidl | lidl.de | erlaubt; gesperrt u. a. `search?q=`, `?offset=`, `?id=` | ⛔ Lebensmittel-Wochenangebote nicht als Kacheln auf der Website (nur Prospekt-Viewer = tabu, und Lidl-Plus-App). Strukturierte Daten (`data-grid-data`) nur für Non-Food-Aktionen. Vorerst nicht dabei. |
 | Netto | – | `/media/handzettel/` gesperrt + Bot-Schutz (Akamai) | ⛔ nicht verfügbar, kein Umgehen |
 
 Offen: TDM-Nutzungsvorbehalt (§ 44b UrhG) in AGB/Impressum je Händler prüfen und hier eintragen; Takedown-Kontakt in App/Impressum.
@@ -23,3 +23,9 @@ Offen: TDM-Nutzungsvorbehalt (§ 44b UrhG) in AGB/Impressum je Händler prüfen 
 ## Kategorisierung
 Gemeinsame Regeln für alle Märkte: `supabase/functions/_shared/categorize.ts` (Kategorie + Unterkategorie, Alkohol-/Non-Food-Flag).
 Stand 18.12.: ALDI 32 % „Sonstiges“, Kaufland 38 % → nach Regel-Erweiterung niedriger (nächster Lauf). Rest → KI-Stufe (geplant).
+
+## App-Darstellung (umgesetzt 18.12.)
+- `apps/mobile/lib/pricing.ts`: Streichpreis/Rabatt nur bei `lowest_30d`, Grundpreis direkt neben dem Preis „1,99 € (3,98 €/kg)“, Card-Preis nur mit Bedingung.
+- Detailseite: Quelle (Händler-Website + Link zum Angebot), Datenstand, Hinweis „ohne Gewähr, keine Partnerschaft“, Button „Falschen Preis melden“ → Tabelle `price_reports` (nur Einfügen erlaubt).
+- Prospekte-Tab: nur Links auf die offiziellen Prospekt-Seiten der Händler, keine Marktguru-Bilder mehr.
+- Offen: `discount_pct` in der DB wird noch aus UVP berechnet (nur für Sortierung genutzt, nicht angezeigt) → beim nächsten Scraper-Deploy nur noch bei `lowest_30d` setzen.

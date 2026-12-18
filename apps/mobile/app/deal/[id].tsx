@@ -6,7 +6,10 @@ import {
   Image,
   ScrollView,
   TouchableOpacity,
+  Linking,
 } from 'react-native';
+import { supabase } from '@/lib/supabase';
+import { euro, hasReferencePrice, discountPct, basePrice, cardPrice, standLabel } from '@/lib/pricing';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +22,7 @@ export default function DealDetailScreen() {
   const router = useRouter();
   const { addToList, shoppingList, deals } = useSparGatorStore();
   const [imageError, setImageError] = useState(false);
+  const [reported, setReported] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   const deal = deals.find((d) => d.id === id);
   const isInList = shoppingList.some((e) => e.deal.id === id);
@@ -31,9 +35,16 @@ export default function DealDetailScreen() {
     );
   }
 
-  const savedAmount = deal.original_price
-    ? (deal.original_price - deal.price).toFixed(2).replace('.', ',')
-    : null;
+  // Savings only against the retailer's own 30-day reference price (never against UVP)
+  const savedAmount = hasReferencePrice(deal) ? euro(deal.original_price! - deal.price) : null;
+  const storeSlug = deal.store?.slug || (deal as any).store_slug;
+  const report = async () => {
+    setReported('sending');
+    const { error } = await supabase.from('price_reports').insert({
+      deal_id: deal.id, store_slug: storeSlug, title: deal.title, shown_price: deal.price,
+    });
+    setReported(error ? 'error' : 'sent');
+  };
     
   const validUrl = deal.image_url && deal.image_url.startsWith('http') ? deal.image_url : FALLBACK_IMAGE;
 
@@ -55,9 +66,9 @@ export default function DealDetailScreen() {
                 {deal.store?.name}
               </Text>
             </View>
-            {(deal.discount_pct ?? 0) > 0 && (
+            {discountPct(deal) > 0 && (
               <View style={styles.discountBadge}>
-                <Text style={styles.discountBadgeText}>-{deal.discount_pct}%</Text>
+                <Text style={styles.discountBadgeText}>-{discountPct(deal)}%</Text>
               </View>
             )}
           </View>
@@ -70,22 +81,19 @@ export default function DealDetailScreen() {
 
           {/* Price Block */}
           <View style={styles.priceBlock}>
-            <Text style={styles.price}>
-              {deal.price?.toFixed(2).replace('.', ',')} €
-            </Text>
             <View style={styles.priceDetails}>
-              {deal.original_price && (
-                <Text style={styles.originalPrice}>
-                  UVP: {deal.original_price.toFixed(2).replace('.', ',')} €
-                </Text>
-              )}
-              {deal.price_per_unit_label && (
-                <Text style={styles.grundpreis}>{deal.price_per_unit_label}</Text>
-              )}
+              <Text style={styles.price}>{euro(deal.price)}</Text>
+              {basePrice(deal) && <Text style={styles.grundpreis}>({basePrice(deal)})</Text>}
             </View>
+            {hasReferencePrice(deal) && (
+              <Text style={styles.originalPrice}>
+                Niedrigster Preis der letzten 30 Tage: {euro(deal.original_price)}
+              </Text>
+            )}
+            {cardPrice(deal) && <Text style={styles.grundpreis}>{cardPrice(deal)}</Text>}
             {savedAmount && (
               <View style={styles.savingsBadge}>
-                <Text style={styles.savingsText}>Du sparst {savedAmount} €</Text>
+                <Text style={styles.savingsText}>Du sparst {savedAmount}</Text>
               </View>
             )}
           </View>
@@ -112,6 +120,25 @@ export default function DealDetailScreen() {
               <DetailRow label="Kategorie" value={deal.category} />
             )}
             {deal.brand && <DetailRow label="Marke" value={deal.brand} />}
+            <DetailRow label="Quelle" value={`${deal.store?.name || (deal as any).store_name || ''}-Website`} />
+            {standLabel(deal.scraped_at) ? <DetailRow label="Daten" value={standLabel(deal.scraped_at)} /> : null}
+          </View>
+
+          {/* Provenance + report (legal: source, freshness, report wrong price) */}
+          <View style={styles.sourceBox}>
+            {deal.source_url ? (
+              <TouchableOpacity onPress={() => Linking.openURL(deal.source_url!)} accessibilityRole="link">
+                <Text style={styles.sourceLink}>Angebot beim Händler ansehen</Text>
+              </TouchableOpacity>
+            ) : null}
+            <Text style={styles.sourceNote}>
+              Angaben ohne Gewähr. Maßgeblich sind Preis und Verfügbarkeit im Markt. Keine Partnerschaft mit dem Händler.
+            </Text>
+            <TouchableOpacity onPress={report} disabled={reported === 'sending' || reported === 'sent'} style={styles.reportBtn}>
+              <Text style={styles.reportText}>
+                {reported === 'sent' ? 'Danke, Meldung gesendet' : reported === 'error' ? 'Senden fehlgeschlagen, nochmal tippen' : reported === 'sending' ? 'Wird gesendet …' : 'Falschen Preis melden'}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
@@ -252,6 +279,11 @@ const styles = StyleSheet.create({
   },
   tagText: { color: '#2563EB', fontSize: 13, fontWeight: '700' },
 
+  sourceBox: { marginTop: 16, padding: 16, borderRadius: 16, backgroundColor: '#fff', gap: 10 },
+  sourceLink: { color: '#2563EB', fontWeight: '700', fontSize: 15 },
+  sourceNote: { color: '#6B7280', fontSize: 13, lineHeight: 18 },
+  reportBtn: { minHeight: 44, justifyContent: 'center' },
+  reportText: { color: '#B91C1C', fontWeight: '700', fontSize: 15 },
   detailsCard: {
     backgroundColor: '#fff',
     borderRadius: 16,
