@@ -2,6 +2,26 @@
 
 Jeder Agent: erledigte Punkte abhaken (`[x]`), neue Erkenntnisse mit Datum ergänzen.
 
+## Woche 1 (ab 18.12.): Daten sauber
+- [x] Marktguru komplett raus (Scraper deaktiviert, Daten gelöscht, Altcode entfernt)
+- [x] Pflichtfelder Quelle/Stand/Referenzpreis-Typ/Card-Bedingung, tägliches Löschen abgelaufener Angebote
+- [x] Gemeinsame Kategorisierung (Regeln) für alle Märkte
+- [x] robots.txt dokumentiert (`docs/datenquellen.md`)
+- [ ] Penny direkt (Angebots-Endpunkt finden)
+- [ ] Lidl direkt (Kategorie-Seiten statt Prospekt)
+- [ ] App: Prospekte-Tab ohne Marktguru, Grundpreis neben Preis, Streichpreis nur bei `lowest_30d`, Quelle/Stand/Melde-Button
+- [ ] TDM-Vorbehalt je Händler prüfen, Takedown-Kontakt
+
+## Woche 2: Recht/Auth/Monetarisierung
+- [ ] Impressum, Datenschutz, AGB in App + Web; Konto löschen (App + Web-Link); Kündigungsbutton; Widerruf
+- [ ] Supabase Auth (E-Mail-Bestätigung, Passwort-Reset), RLS Nutzer-Tabellen, Lösch-Edge-Function inkl. RevenueCat
+- [ ] UMP-Consent + AdMob (Nein = nicht personalisiert, Widerruf in Einstellungen)
+- [ ] RevenueCat (Entitlement `premium`, 6,99 €/Monat, 7 Tage Test, Restore) + Paywall v1; Free-Limits
+- [ ] Onboarding-Quiz → Ersparnis zeigen → Paywall
+
+## Woche 3: Play-Test
+- [ ] Data Safety, Store-Listing, geschlossener Test, Bugfix Datenqualität
+
 ## Nächste Sitzung (Fr)
 - [ ] **Zuerst:** Ansgar macht Screenshots aller App-Ansichten (Discovery, Filter/Läden, Meine Suchen, Liste, Prospekte, Menü)
 - [ ] Ganze App als klickbares Artefakt nachbauen (aus Code + Screenshots), mit Kachel 1 + 2/3-Spalten-Umschalter

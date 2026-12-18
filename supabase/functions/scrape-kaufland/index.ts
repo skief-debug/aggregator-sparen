@@ -3,6 +3,7 @@
 // Marktguru stopped carrying Kaufland leaflets (last one: KW44), so this is the primary Kaufland source.
 // ?dry=1 -> parse only, return stats + samples, no DB writes.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { categorize } from "../_shared/categorize.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36";
@@ -11,22 +12,6 @@ const PAGES = [
   "https://filiale.kaufland.de/angebote/naechste-woche.html",
 ];
 
-// Keyword fallback: Kaufland tiles carry no category, so derive one from the text.
-const KEYWORDS: [RegExp, string][] = [
-  [/bier|(?<!sch)wein|sekt|wodka|whisk|\bgin\b|\brum\b|likör|prosecco|spirituos/i, "Getränke"],
-  [/wasser|saft|cola|limo|kaffee|espresso|\btee\b|energy|drink|schorle/i, "Getränke"],
-  [/tiefkühl|tk-|pizza|pommes|\beis\b|eiscreme|rahmspinat/i, "Tiefkühl"],
-  [/hähnchen|pute|rind|schwein|hack|steak|schnitzel|wurst|schinken|salami|fleisch|lachs|fisch|garnele|filet|bratwurst|leberkäse/i, "Fleisch & Fisch"],
-  [/milch|käse|joghurt|quark|butter|sahne|skyr|mozzarella|gouda|eier\b|frischkäse|pudding/i, "Milch & Käse"],
-  [/apfel|äpfel|banane|tomate|gurke|paprika|kartoffel|zwiebel|salat|möhre|karotte|beere|traube|orange|mandarine|clementine|zitrone|birne|brokkoli|kohl|pilz|champignon|avocado|obst|gemüse/i, "Obst & Gemüse"],
-  [/brot|brötchen|toast|baguette|croissant|kuchen|nudel|pasta|spaghetti|\breis\b|mehl|müsli|cornflakes|haferflocken/i, "Brot & Backwaren"],
-  [/schoko|keks|chips|gummi|bonbon|praline|riegel|snack|nüsse|erdnuss|lebkuchen|stollen|marzipan|waffel/i, "Süßes & Snacks"],
-  [/wasch|spül|reiniger|toilettenpapier|küchenrolle|taschentuch|shampoo|dusch|deo|zahn|creme|windel|rasier|pflege/i, "Haushalt & Pflege"],
-];
-function categorize(text: string): string {
-  for (const [re, cat] of KEYWORDS) if (re.test(text)) return cat;
-  return "Sonstiges";
-}
 
 const decode = (s: string) =>
   s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'")
@@ -51,7 +36,7 @@ function toIso(dm: string, today: Date): string {
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-function parsePage(html: string, storeId: string, today: Date) {
+function parsePage(html: string, storeId: string, today: Date, pageUrl: string) {
   // Validity markers in document order; each tile takes the last one before it.
   const markers = [...html.matchAll(/G(?:ü|&uuml;)ltig (?:vom (\d{1,2}\.\d{1,2}\.) bis (\d{1,2}\.\d{1,2}\.)|am (\d{1,2}\.\d{1,2}\.))/gi)]
     .map((m) => ({ pos: m.index!, from: m[1] ?? m[3], to: m[2] ?? m[3] }));
@@ -70,6 +55,9 @@ function parsePage(html: string, storeId: string, today: Date) {
     if (price == null || !(brand || sub)) continue;
     let oldPrice = num(cls(normal, "k-price-tag__old-price"));
     if (oldPrice != null && (oldPrice <= price || oldPrice > price * 5)) oldPrice = null;
+    // Kaufland: crossed-out price = retailer's reference (§11 PAngV lowest 30 days) unless labelled UVP
+    const refType = oldPrice == null ? null : /UVP/i.test(normal) ? "uvp" : "lowest_30d";
+    const cardCond = cls(loyalty, "k-price-tag__with-card")?.replace(/\*+/g, "").trim() || null;
     const cardPrice = num(cls(loyalty, "k-price-tag__price"));
     const img = tile.match(/<img[^>]+src="([^"]+)"/)?.[1] ?? null;
     const title = [brand, sub].filter(Boolean).join(" ");
@@ -89,9 +77,10 @@ function parsePage(html: string, storeId: string, today: Date) {
       image_url: img,
       valid_from: toIso(mk.from, today),
       valid_to: toIso(mk.to, today),
-      category: categorize(title),
-      is_non_food: false,
-      is_alcohol: /bier|(?<!sch)wein|sekt|wodka|whisk|\bgin\b|\brum\b|likör|prosecco|spirituos/i.test(title),
+      ...(({ category, subcategory, is_alcohol, is_non_food }) => ({ category, subcategory, is_alcohol, is_non_food }))(categorize(title, unit)),
+      reference_price_type: refType,
+      app_price_condition: cardPrice != null ? cardCond : null,
+      source_url: pageUrl,
       scraped_at: new Date().toISOString(),
     });
   }
@@ -108,7 +97,7 @@ Deno.serve(async (req) => {
   for (const url of PAGES) {
     const res = await fetch(url, { headers: { "user-agent": UA, "accept-language": "de-DE" } });
     if (!res.ok) { stats.push({ url, status: res.status }); continue; }
-    const p = parsePage(await res.text(), store.id, today);
+    const p = parsePage(await res.text(), store.id, today, url);
     stats.push({ url, tiles: p.tiles, markers: p.markers, parsed: p.deals.length });
     for (const d of p.deals) all.set(`${d.title}|${d.price}|${d.valid_from}|${d.valid_to}`, d);
   }

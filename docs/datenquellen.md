@@ -1,0 +1,25 @@
+# Datenquellen und Regeln (Stand 18.12.2026)
+
+## Grundregeln (verbindlich, siehe Recht-Recherche)
+- **Keine Marktguru-Daten** (nicht-öffentliche API, Web-Client-Schlüssel, Prospekt-/Bild-CDN) – vollständig entfernt.
+- Nur **öffentliche Händler-Seiten**, nur **Fakten**: Produktname, Marke, Packungsgröße, Preis, Grundpreis, Gültigkeit, Markt, Quelle (`source_url`), Stand (`scraped_at`).
+- Keine Werbetexte, keine Prospekt-Seiten/Bilder kopieren. Produktbild nur als **Hotlink** auf die Händler-URL (keine Kopie, keine Schutzumgehung).
+- **Bot-Schutz, Captcha, Login nie umgehen.** Niedrige Frequenz: 1 Lauf täglich 04:00 UTC, je Markt 1–2 Seitenabrufe.
+- Abgelaufene Angebote werden täglich gelöscht (`run_scrapers()`).
+- **Streichpreis** nur, wenn der Händler ihn als Referenz ausweist: `reference_price_type = 'lowest_30d'`. `uvp` oder unbekannt → App zeigt nur den aktuellen Preis.
+- **Card-Preis** nur zusammen mit Bedingung (`app_price_condition`, z. B. „Mit Kaufland Card XTRA“).
+
+## Status pro Markt
+| Markt | Quelle | robots.txt (18.12.) | Status |
+|---|---|---|---|
+| Kaufland | filiale.kaufland.de/angebote/aktuelle-woche.html + naechste-woche.html (HTML-Kacheln) | erlaubt; gesperrt nur `/angebote/*/detail` (nutzen wir nicht) | ✅ aktiv |
+| ALDI NORD | aldi-nord.de/angebote.html (eingebettetes JSON `__NEXT_DATA__`) | erlaubt; gesperrt nur `?filters` u. a. | ✅ aktiv (nur aktuelle Woche) |
+| Penny | penny.de/angebote + `/.rest/market` (Filiale Wadersloh 230430, Verkaufsregion 15A-10-31) | `Allow: /` | 🔧 Angebots-Endpunkt noch nicht gefunden |
+| Lidl | lidl.de | erlaubt; gesperrt u. a. `search?q=`, `?offset=`, `?id=` | 🔧 Wochenangebote fast nur im Prospekt-Viewer (tabu); Kategorie-Seiten offen |
+| Netto | – | `/media/handzettel/` gesperrt + Bot-Schutz (Akamai) | ⛔ nicht verfügbar, kein Umgehen |
+
+Offen: TDM-Nutzungsvorbehalt (§ 44b UrhG) in AGB/Impressum je Händler prüfen und hier eintragen; Takedown-Kontakt in App/Impressum.
+
+## Kategorisierung
+Gemeinsame Regeln für alle Märkte: `supabase/functions/_shared/categorize.ts` (Kategorie + Unterkategorie, Alkohol-/Non-Food-Flag).
+Stand 18.12.: ALDI 32 % „Sonstiges“, Kaufland 38 % → nach Regel-Erweiterung niedriger (nächster Lauf). Rest → KI-Stufe (geplant).

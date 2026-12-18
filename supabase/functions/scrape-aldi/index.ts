@@ -4,6 +4,7 @@
 // One entry per product with brand, name, sales unit, price, strike price, base price, dates, images.
 // ?dry=1 -> parse only, return stats + samples, no DB writes.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { categorize } from "../_shared/categorize.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36";
@@ -16,22 +17,6 @@ const NEXT_CANDIDATES = [
   `${BASE}/angebote/vorschau.html`,
 ];
 
-const KEYWORDS: [RegExp, string][] = [
-  [/bier|(?<!sch)wein|sekt|wodka|whisk|\bgin\b|\brum\b|likör|prosecco|spirituos|beerenauslese|riesling|merlot/i, "Getränke"],
-  [/wasser|saft|cola|limo|kaffee|espresso|\btee\b|energy|drink|schorle/i, "Getränke"],
-  [/tiefkühl|\btk\b|tk-|pizza|pommes|\beis\b|eiscreme/i, "Tiefkühl"],
-  [/hähnchen|pute|rind|schwein|hack|steak|schnitzel|wurst|schinken|salami|fleisch|lachs|fisch|garnele|filet|gulasch|leberkäse/i, "Fleisch & Fisch"],
-  [/milch|käse|joghurt|quark|butter|sahne|skyr|mozzarella|gouda|eier\b|frischkäse|pudding|buko/i, "Milch & Käse"],
-  [/apfel|äpfel|banane|tomate|gurke|paprika|kartoffel|zwiebel|salat|möhre|karotte|beere|traube|orange|mandarine|clementine|zitrone|birne|brokkoli|broccoli|kohl|pilz|champignon|avocado|obst|gemüse/i, "Obst & Gemüse"],
-  [/brot|brötchen|toast|baguette|croissant|kuchen|nudel|pasta|spaghetti|\breis\b|mehl|müsli|cornflakes|haferflocken|blätterteig/i, "Brot & Backwaren"],
-  [/schoko|keks|chips|gummi|bonbon|praline|riegel|snack|nüsse|erdnuss|lebkuchen|stollen|marzipan|waffel/i, "Süßes & Snacks"],
-  [/wasch|spül|reiniger|toilettenpapier|küchenrolle|taschentuch|shampoo|dusch|deo|zahn|creme|windel|rasier|pflege/i, "Haushalt & Pflege"],
-  [/boots|schuh|jacke|hose|shirt|pullover|socken|lampe|leuchte|werkzeug|akku|bohr|decke|kissen|bettwäsche|papier|geschenk|deko|spielzeug|kerze|topf|pfanne|messer|kabel|batterie/i, "Non-Food"],
-];
-function categorize(text: string): string {
-  for (const [re, cat] of KEYWORDS) if (re.test(text)) return cat;
-  return "Sonstiges";
-}
 
 async function fetchPage(url: string): Promise<{ week: string | null; items: Record<string, any> } | null> {
   const res = await fetch(url, { headers: { "user-agent": UA, "accept-language": "de-DE" }, redirect: "follow" });
@@ -56,16 +41,18 @@ function mapItem(it: any, storeId: string): any[] {
   const brand = it.brandName ? String(it.brandName) : null;
   const title = [brand, it.name].filter(Boolean).join(" ");
   const img = (it.assets || []).find((a: any) => a.type === "primary")?.url ?? it.assets?.[0]?.url ?? null;
-  const text = `${title} ${it.shortDescription || ""}`;
-  const out: any[] = [];
+    const out: any[] = [];
   for (const p of promos) {
     if (!p || p.priceValue == null) continue;
     const from = p.validFromLocalDate ?? (p.validFrom ? new Date(p.validFrom * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }) : null);
     const to = p.validUntilLocalDate ?? (p.validUntil ? new Date(p.validUntil * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }) : null);
     if (!from || !to) continue;
     const price = Number(p.priceValue);
-    let old = p.strikePrice?.strikePriceValue ?? it.currentPrice?.strikePrice?.strikePriceValue ?? null;
+    const strike = p.strikePrice ?? it.currentPrice?.strikePrice ?? null;
+    let old = strike?.strikePriceValue ?? null;
     if (old != null && (old <= price || old > price * 5)) old = null;
+    // Only a retailer reference price may be shown as strike price; ALDI labels most of them "UVP"
+    const refType = old == null ? null : /uvp/i.test(strike?.strikePriceLabel || "") ? "uvp" : "lowest_30d";
     const bp = (p.basePrice || it.currentPrice?.basePrice || [])[0];
     out.push({
       store_id: storeId,
@@ -79,9 +66,10 @@ function mapItem(it: any, storeId: string): any[] {
       image_url: img,
       valid_from: from,
       valid_to: to,
-      category: categorize(text),
-      is_non_food: categorize(text) === "Non-Food",
-      is_alcohol: /bier|(?<!sch)wein|sekt|wodka|whisk|\bgin\b|\brum\b|likör|prosecco|spirituos|beerenauslese/i.test(text),
+      ...(({ category, subcategory, is_alcohol, is_non_food }) => ({ category, subcategory, is_alcohol, is_non_food }))(categorize(title, it.salesUnit)),
+      reference_price_type: refType,
+      app_price_condition: null,
+      source_url: CURRENT,
       is_app_exclusive: false,
       scraped_at: new Date().toISOString(),
     });
@@ -91,8 +79,9 @@ function mapItem(it: any, storeId: string): any[] {
 
 Deno.serve(async (req) => {
   const dry = new URL(req.url).searchParams.get("dry") === "1";
-  const { data: store, error } = await supabase.from("stores").select("id").eq("slug", "aldi").single();
-  if (error || !store) return new Response(JSON.stringify({ error: "aldi not in stores" }), { status: 500 });
+  let { data: store, error } = await supabase.from("stores").select("id").eq("slug", "aldi").single();
+  if (error) { await new Promise((r) => setTimeout(r, 3000)); ({ data: store, error } = await supabase.from("stores").select("id").eq("slug", "aldi").single()); }
+  if (error || !store) return new Response(JSON.stringify({ error: `store lookup failed: ${error?.message ?? "aldi not in stores"}` }), { status: 500 });
 
   const pages: any[] = [];
   const all = new Map<string, any>();

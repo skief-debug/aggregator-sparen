@@ -27,13 +27,15 @@ Details: `supabase/README.md`. Kurz:
 - `pg_cron` täglich 04:00 UTC → `public.run_scrapers()` → Edge Functions → Tabelle `deals` → View `deals_with_store` → App.
 - Pro Markt ein Lese-Modul, alle liefern dasselbe `deals`-Format (Titel, Marke, Preis, Streichpreis, Grundpreis, Bild, gültig von/bis).
 - Region: PLZ **59329** (Wadersloh) → **ALDI NORD**, nicht ALDI SÜD.
-- Quellen-Strategie: so weit möglich **direkt vom Supermarkt** (Kaufland ✅). Marktguru-API nur als Übergang/Fallback
-  (rechtlich heikel für Vermarktung, liefert Kaufland/ALDI-NORD-Kacheln nicht). Netto blockt Server-Zugriffe (Akamai).
+- Quellen: **nur öffentliche Händler-Seiten, nur Fakten** (Regeln + Status pro Markt: `docs/datenquellen.md`).
+  **Marktguru ist komplett entfernt (rote Zone).** Aktiv: Kaufland, ALDI NORD. In Arbeit: Penny, Lidl. Netto: gesperrt, nicht umgehen.
+- Pflichtfelder je Angebot: `source_url`, `scraped_at`, `reference_price_type` (Streichpreis nur bei `lowest_30d`), `app_price_condition`.
 - Schutzregel: Liefert eine Quelle (fast) nichts, bleiben die alten Daten stehen – die App wird nie leer.
 - Daten sind in deutscher Zeit (Marktguru liefert UTC, Montag 00:00 = Sonntag 23:00Z).
 
 ## Kategorisierung (geplant, nicht gebaut)
 - KI wird **nur** zum Einordnen/Clustern der Kacheln genutzt, nicht zum Auslesen der Prospekte.
+- Regeln für alle Märkte: `supabase/functions/_shared/categorize.ts`.
 - 3 Stufen: Gedächtnis (Produkt schon bekannt) → deterministische Regeln → KI nur für den Rest (Text, keine Bilder).
 - Pro Produkt: 1 Hauptkategorie + 1 Unterkategorie (Filter), Produkttyp + Tags (Suche, z. B. `vegan`, `proteinreich`).
 - Unterkategorien-Basis: die Liste in der View `deals_with_store` (`category_order`).
