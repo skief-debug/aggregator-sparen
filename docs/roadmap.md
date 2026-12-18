@@ -47,5 +47,6 @@ Jeder Agent: erledigte Punkte abhaken (`[x]`), neue Erkenntnisse mit Datum ergä
 - [ ] Investoren-Material (Traction, Ersparnis pro Nutzer)
 
 ## Offene Recherchen
+- [ ] Konkurrenz-/UX-Analyse → Prompt: `docs/research/konkurrenz-ux-prompt.md`, Ergebnis nach `docs/research/konkurrenz-ux.md`
 - [ ] Rechtliche Prüfung Datenbeschaffung + Werbung + Login → Prompt: `docs/research/rechtliche-pruefung-prompt.md`,
       Ergebnis nach `docs/research/rechtliche-pruefung.md`
