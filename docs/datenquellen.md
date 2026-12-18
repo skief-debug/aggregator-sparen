@@ -14,7 +14,7 @@
 |---|---|---|---|
 | Kaufland | filiale.kaufland.de/angebote/aktuelle-woche.html + naechste-woche.html (HTML-Kacheln) | erlaubt; gesperrt nur `/angebote/*/detail` (nutzen wir nicht) | ✅ aktiv |
 | ALDI NORD | aldi-nord.de/angebote.html (eingebettetes JSON `__NEXT_DATA__`) | erlaubt; gesperrt nur `?filters` u. a. | ✅ aktiv (nur aktuelle Woche) |
-| Penny | penny.de/angebote + `/.rest/market` (Filiale Wadersloh 230430, Verkaufsregion 15A-10-31) | `Allow: /` | 🔧 Angebots-Endpunkt noch nicht gefunden |
+| Penny | `/.rest/market` → Region der Filiale Wadersloh (230430) → penny.de/angebote/<Region>, schema.org-JSON-LD (Name, Packung, Grundpreis, Preis, Gültigkeit, Bild, Produkt-URL) | `Allow: /` | ✅ aktiv inkl. nächster Woche (kein Streichpreis auf der Seite) |
 | Lidl | lidl.de | erlaubt; gesperrt u. a. `search?q=`, `?offset=`, `?id=` | 🔧 Wochenangebote fast nur im Prospekt-Viewer (tabu); Kategorie-Seiten offen |
 | Netto | – | `/media/handzettel/` gesperrt + Bot-Schutz (Akamai) | ⛔ nicht verfügbar, kein Umgehen |
 

@@ -7,6 +7,7 @@ pg_cron  (daily, 04:00 UTC)
      -> functions/scrape-deals?store=lidl|penny|netto   (Marktguru API)
      -> functions/scrape-kaufland                       (filiale.kaufland.de, HTML tiles, this + next week)
      -> functions/scrape-aldi                           (aldi-nord.de, JSON embedded in __NEXT_DATA__)
+     -> functions/scrape-penny                          (penny.de regional offers page, schema.org JSON-LD)
         -> table deals  -> view deals_with_store (security_invoker, RLS read-only) -> app
 ```
 

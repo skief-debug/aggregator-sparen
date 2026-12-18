@@ -28,7 +28,7 @@ Details: `supabase/README.md`. Kurz:
 - Pro Markt ein Lese-Modul, alle liefern dasselbe `deals`-Format (Titel, Marke, Preis, Streichpreis, Grundpreis, Bild, gültig von/bis).
 - Region: PLZ **59329** (Wadersloh) → **ALDI NORD**, nicht ALDI SÜD.
 - Quellen: **nur öffentliche Händler-Seiten, nur Fakten** (Regeln + Status pro Markt: `docs/datenquellen.md`).
-  **Marktguru ist komplett entfernt (rote Zone).** Aktiv: Kaufland, ALDI NORD. In Arbeit: Penny, Lidl. Netto: gesperrt, nicht umgehen.
+  **Marktguru ist komplett entfernt (rote Zone).** Aktiv: Kaufland, ALDI NORD, Penny. In Arbeit: Lidl. Netto: gesperrt, nicht umgehen.
 - Pflichtfelder je Angebot: `source_url`, `scraped_at`, `reference_price_type` (Streichpreis nur bei `lowest_30d`), `app_price_condition`.
 - Schutzregel: Liefert eine Quelle (fast) nichts, bleiben die alten Daten stehen – die App wird nie leer.
 - Daten sind in deutscher Zeit (Marktguru liefert UTC, Montag 00:00 = Sonntag 23:00Z).

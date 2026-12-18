@@ -7,7 +7,7 @@ Jeder Agent: erledigte Punkte abhaken (`[x]`), neue Erkenntnisse mit Datum ergä
 - [x] Pflichtfelder Quelle/Stand/Referenzpreis-Typ/Card-Bedingung, tägliches Löschen abgelaufener Angebote
 - [x] Gemeinsame Kategorisierung (Regeln) für alle Märkte
 - [x] robots.txt dokumentiert (`docs/datenquellen.md`)
-- [ ] Penny direkt (Angebots-Endpunkt finden)
+- [x] Penny direkt (schema.org-Daten der regionalen Angebotsseite, inkl. nächster Woche)
 - [ ] Lidl direkt (Kategorie-Seiten statt Prospekt)
 - [ ] App: Prospekte-Tab ohne Marktguru, Grundpreis neben Preis, Streichpreis nur bei `lowest_30d`, Quelle/Stand/Melde-Button
 - [ ] TDM-Vorbehalt je Händler prüfen, Takedown-Kontakt
