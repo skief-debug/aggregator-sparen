@@ -29,3 +29,18 @@ Stand 18.12.: ALDI 32 % „Sonstiges“, Kaufland 38 % → nach Regel-Erweiterun
 - Detailseite: Quelle (Händler-Website + Link zum Angebot), Datenstand, Hinweis „ohne Gewähr, keine Partnerschaft“, Button „Falschen Preis melden“ → Tabelle `price_reports` (nur Einfügen erlaubt).
 - Prospekte-Tab: nur Links auf die offiziellen Prospekt-Seiten der Händler, keine Marktguru-Bilder mehr.
 - Offen: `discount_pct` in der DB wird noch aus UVP berechnet (nur für Sortierung genutzt, nicht angezeigt) → beim nächsten Scraper-Deploy nur noch bei `lowest_30d` setzen.
+
+## Lidl im Detail (geprüft 18.12.)
+- Prospekt-Plattform der Schwarz-Gruppe: `endpoints.leaflets.schwarz/v4/flyer?flyer_identifier=<id>&region_id=0` (öffentlich, ohne Login),
+  Prospekt-IDs von lidl.de/c/online-prospekte.
+- Strukturierte Produkte (Titel, Marke, Preis, Bild-URL, Lidl-Kategorie): nur **Wein/Spirituosen + Non-Food** (z. B. 188 Stück, KW 51).
+- **Lebensmittel** nur als Prospektseiten-Bild; `keyWords` enthält OCR-Text (Produktnamen, Rabatte), aber **ohne verlässliche Preis-Zuordnung**.
+- Folge: Lebensmittel-Angebote von Lidl gibt es nur über (a) Lizenz/Freigabe oder (b) Auswertung der Prospektbilder (rechtlich offen, Anwalt).
+
+## Netto im Detail
+- Alle Seiten liefern Servern 403 (Akamai-Bot-Schutz); Prospekte in robots.txt gesperrt. Umgehen ist verboten.
+- Folge: Netto nur über Lizenz/Freigabe (Netto direkt oder Datenanbieter).
+
+## Woher Prospekt-Plattformen ihre Daten haben
+Händler liefern Prospekte + Angebotsdaten freiwillig an Plattformen (Marktguru, kaufDA/Bonial, Offerista …) und bezahlen für die Reichweite (Werbekanal).
+Dauerhaft und sauber für alle Märkte → Lizenz bei einem Datenanbieter oder direkte Freigabe der Händler.
