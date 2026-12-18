@@ -1,0 +1,366 @@
+<title>SparGator App-Prototyp</title>
+<meta name="claude:search" content="Klickbarer Handy-Prototyp einer Supermarkt-Angebots-App mit fünf Tabs: Entdecken mit Suche, Läden-Auswahl, Wochenfilter und Kategorien, Prospekte, gespeicherte Suchen, Einkaufsliste mit Abhaken und Wischen sowie Menü mit Konto- und Rechtsseiten. Echte Wochenangebote von Kaufland, ALDI Nord und Penny in einem Telefonrahmen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0d0c);--ink:light-dark(#111,#f2f2f0);--mut:light-dark(#5f6360,#a3a7a4);--line:light-dark(#e6e7e5,#2a2c2a);--mint:#b8f5d0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--mint);color:#0b1a12}.top h1{font-size:clamp(30px,5vw,46px)}.top p{margin:.5em 0 0;max-width:64ch}
+.wrap{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:clamp(20px,4vw,56px);max-width:1240px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.side h2{font-size:24px;margin-bottom:10px}.side ul{padding-left:1.1em;margin:0 0 18px}.side li{margin:4px 0}.side .mut{color:var(--mut);font-size:14px}
+.side button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Inter;cursor:pointer}
+/* phone */
+.phone{background:#0d0f14;border-radius:42px;padding:11px;box-shadow:0 24px 60px #0004;max-width:410px;width:100%;justify-self:center}
+.scr{position:relative;background:#0B132B;color:#F8FAFC;border-radius:32px;height:min(800px,82vh);overflow:hidden;display:flex;flex-direction:column}
+.view{flex:1;overflow-y:auto;overflow-x:hidden}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:#0f1833;border-top:1px solid #1e2a4a;padding:6px 4px 10px}
+.tabs button{background:none;border:0;color:#7b8bb0;font:600 11px Inter;display:grid;justify-items:center;gap:2px;min-height:48px;cursor:pointer}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-current=true]{color:#b8f5d0}
+.tabs .mid span.ic{background:#b8f5d0;color:#0B132B;border-radius:14px;padding:4px 10px;display:grid;place-items:center}
+.hd{position:sticky;top:0;z-index:5;background:#0B132B;padding:14px 14px 8px}
+.row{display:flex;gap:8px;align-items:center}
+.h1{font:800 24px "Space Grotesk",Inter;flex:1}
+.pill{background:#1C2541;color:#F8FAFC;border:1px solid #2c3a63;border-radius:20px;min-height:36px;padding:0 12px;font:600 13px Inter;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill[aria-pressed=true]{background:#b8f5d0;color:#0B132B;border-color:#b8f5d0}
+.search{display:flex;align-items:center;background:#1C2541;border-radius:12px;padding:0 10px;margin-top:10px;height:44px}
+.search input{flex:1;background:none;border:0;color:#F8FAFC;font:16px Inter;outline:none;height:100%}
+.search button{background:none;border:0;color:#94A3B8;font:700 18px Inter;width:36px;height:36px;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 2px;scrollbar-width:none}
+.chips .pill{flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#1C2541;border-radius:10px;padding:3px;margin-top:8px}
+.seg button{background:none;border:0;color:#94A3B8;font:600 13px Inter;min-height:34px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#F8FAFC;color:#0B132B}
+.info{margin:8px 14px 0;padding:8px 10px;border-radius:10px;background:#16213f;color:#CBD5E1;font-size:12.5px}
+.info.warn{background:#3a2e10;color:#fde68a}
+.save{margin:8px 14px 0;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#94A3B8;gap:8px}
+.save button{flex:none}
+.sec{font:700 12px Inter;color:#94A3B8;margin:14px 14px 6px;letter-spacing:.01em}
+.grid{display:grid;gap:9px;padding:0 14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.t{background:#fff;color:#141514;border-radius:14px;overflow:hidden;position:relative;cursor:pointer}
+.t svg.im{display:block;width:100%;aspect-ratio:1/1}
+.b-d{position:absolute;left:7px;top:7px;background:#e8452c;color:#fff;font:700 13px "Space Grotesk";padding:2px 7px;border-radius:7px}
+.b-n{position:absolute;right:7px;top:7px;background:#0B132B;color:#b8f5d0;font:700 10px Inter;padding:2px 6px;border-radius:6px}
+.add{position:absolute;right:7px;bottom:7px;width:30px;height:30px;border-radius:50%;background:#111;color:#fff;border:0;font:700 18px Inter;cursor:pointer;display:grid;place-items:center}
+.add.on{background:#1f9d55}
+.td{padding:8px 9px 11px}
+.st{display:inline-block;font:700 10px Inter;padding:1px 6px;border-radius:5px;color:#fff}
+.tt{font-weight:600;font-size:13.5px;line-height:1.25;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin-top:5px}
+.pr b{font:700 19px "Space Grotesk"}.pr s{font-size:12px;color:#6a6e6b}.pr i{font-style:normal;font-size:11.5px;color:#6a6e6b}
+.mu{font-size:11.5px;color:#6a6e6b}
+.g3 .tt{font-size:12px;-webkit-line-clamp:1}.g3 .pr b{font-size:15px}.g3 .pr i,.g3 .card{display:none}.g3 .add{width:26px;height:26px;font-size:15px}
+.ph{margin:0 14px;border:1.5px dashed #2c3a63;border-radius:14px;padding:12px;color:#94A3B8;font-size:13px;display:flex;gap:10px;align-items:center}
+.ph .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.empty{padding:40px 24px;text-align:center;color:#94A3B8}
+.pad{padding:14px}
+.card2{background:#1C2541;border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.lrow{display:flex;align-items:center;gap:10px;background:#1C2541;border-radius:12px;padding:8px 10px;margin-bottom:6px;position:relative;touch-action:pan-y;transition:transform .15s}
+.lrow.done .lt{text-decoration:line-through;color:#64748B}
+.lrow .ck{width:28px;height:28px;border-radius:8px;border:2px solid #475569;background:none;flex:none;cursor:pointer;color:#0B132B;font:800 15px Inter}
+.lrow.done .ck{background:#b8f5d0;border-color:#b8f5d0}
+.lrow svg.im{width:44px;height:44px;border-radius:8px;flex:none}
+.lt{flex:1;font-size:14px;font-weight:600}
+.lp{font:700 15px "Space Grotesk"}
+.swipewrap{position:relative;margin-bottom:6px;border-radius:12px;overflow:hidden;background:#b91c1c}
+.swipewrap .lrow{margin:0}
+.swipewrap .del{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#fff;font:700 13px Inter}
+.grp{font:800 15px "Space Grotesk";margin:16px 0 6px;display:flex;align-items:center;gap:8px}
+.sub{font:600 12px Inter;color:#94A3B8;margin:6px 0}
+.mrow{display:flex;justify-content:space-between;align-items:center;background:#1C2541;border-radius:12px;min-height:52px;padding:0 14px;margin-bottom:6px;cursor:pointer;border:0;width:100%;color:#F8FAFC;font:600 14px Inter;text-align:left}
+.mrow small{color:#94A3B8;font-weight:500}
+.mh{font:700 12px Inter;color:#94A3B8;margin:16px 2px 6px}
+/* sheets */
+.ov{position:absolute;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end}
+.sheet{background:#F8FAFC;color:#0B132B;width:100%;max-height:88%;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 22px}
+.sheet h3{font:800 20px "Space Grotesk";margin:4px 0 8px}
+.sheet .x{float:right;width:40px;height:40px;border-radius:50%;border:0;background:#e2e8f0;font:700 18px Inter;cursor:pointer;color:#0B132B}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid #e2e8f0}
+.opt label{flex:1;display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.opt input{width:20px;height:20px}
+.opt .hrt{background:none;border:0;font-size:20px;cursor:pointer;width:40px;height:40px;color:#94A3B8}
+.opt .hrt.on{color:#e11d48}
+.opt.off{opacity:.45}
+.btn{min-height:46px;border-radius:12px;border:0;background:#0B132B;color:#fff;font:700 15px Inter;padding:0 16px;cursor:pointer;width:100%;margin-top:10px}
+.btn.sec2{background:#e2e8f0;color:#0B132B}
+.bigp{font:800 34px "Space Grotesk";color:#e11d48}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding:9px 0;font-size:14px}.kv span:first-child{color:#64748B}
+.note{font-size:12.5px;color:#64748B;margin-top:10px}
+.toast{position:absolute;left:12px;right:12px;bottom:76px;background:#F8FAFC;color:#0B132B;border-radius:12px;padding:10px 12px;font:600 13px Inter;z-index:30;box-shadow:0 8px 24px #0006}
+button:focus-visible,input:focus-visible,.t:focus-visible{outline:3px solid #4f8cff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.lrow{transition:none}}
+</style>
+
+<section class="band top">
+  <h1>Die ganze App zum Durchklicken</h1>
+  <p>Prototyp nach dem UX-Plan, mit 100 echten Angeboten vom 18.12. (Kaufland, ALDI Nord, Penny; Lidl und Netto haben derzeit keine sauberen Quellen). Alles ist klickbar, deine Auswahl bleibt in diesem Browser gespeichert.</p>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="phone"><div class="scr" id="scr">
+      <div class="view" id="view"></div>
+      <nav class="tabs" id="tabs"></nav>
+    </div></div>
+    <div class="side">
+      <h2>Was du testen kannst</h2>
+      <ul>
+        <li><b>Entdecken:</b> Läden-Auswahl (Herz = Favorit), Woche, Kategorie, Suche. Suche über einer Kategorie und dann X tippen: Du landest wieder in der Kategorie.</li>
+        <li><b>2/3 Spalten</b> oben rechts, bleibt gespeichert.</li>
+        <li><b>„Als Meine Suche speichern“</b> erscheint, sobald ein Filter gesetzt ist. Danach im Tab in der Mitte antippen.</li>
+        <li><b>Kachel antippen:</b> Detail mit Preisregeln, Quelle, Stand, „Falschen Preis melden“.</li>
+        <li><b>Liste:</b> nach Markt und Woche gruppiert, abhaken, nach links wischen zum Löschen, „Liste leeren“.</li>
+        <li><b>Menü:</b> Konto, Abo, Werbung/Datenschutz, Rechtliches (noch Platzhalter).</li>
+      </ul>
+      <p class="mut">Preisregeln wie in der App: Streichpreis und Rabatt nur bei 30-Tage-Referenz des Händlers, Grundpreis neben dem Preis, Card-Preis nur mit Bedingung. Bilder sind Platzhalter, weil diese Seite keine fremden Bilder laden darf. Die Kategorien sind der echte Stand der Regel-Kategorisierung, Fehler inklusive (z. B. „Lammfell-Einlegesohlen“ unter Fleisch).</p>
+      <button id="reset">Prototyp zurücksetzen</button>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const TODAY = new Date(2026, 11, 18);
+const STORES = {aldi:{n:"ALDI Nord",c:"#00005f"},kaufland:{n:"Kaufland",c:"#e10915"},penny:{n:"Penny",c:"#cd1414"},lidl:{n:"Lidl",c:"#0050aa",off:1},netto:{n:"Netto",c:"#b89a00",off:1}};
+const RAW = [["aldi","PÅGEN Gifflar Zimtschnecken","260-g-Packung",1.79,2.49,"lowest_30d","6,88 € / kg",null,null,"2026-12-17","2026-12-19","c","Brot & Backwaren","Kuchen & Gebäck"],["aldi","KNORR Feinschmeckersauce","Packung",0.79,1.29,"lowest_30d","22,57 € / kg",null,null,"2026-12-14","2026-12-19","c","Brot & Backwaren","Konserven, Saucen & Backzutaten"],["aldi","KNORR Basissauce","Packung",0.79,1.69,"lowest_30d","17,17 € / kg",null,null,"2026-12-14","2026-12-19","c","Brot & Backwaren","Konserven, Saucen & Backzutaten"],["aldi","Gefüllter Putenrollbraten","1-kg-Packung",5.49,6.99,"lowest_30d","5,49 € / kg",null,null,"2026-12-14","2026-12-19","c","Fleisch & Fisch","Hähnchen & Geflügel"],["aldi","IGLO Schlemmerfilet à la Bordelaise","380-g-Packung",2.49,5.79,"lowest_30d","6,55 € / kg",null,null,"2026-12-14","2026-12-19","c","Fleisch & Fisch","Schwein & Schnitzel"],["aldi","MEINE METZGEREI Kasseler-Braten","Packung",3.69,4.69,"lowest_30d","6,71 € / kg",null,null,"2026-12-14","2026-12-19","c","Fleisch & Fisch","Schwein & Schnitzel"],["aldi","ROTKÄPPCHEN Sekt halbtrocken","0,75-L-Flasche",2.39,4.99,"lowest_30d","3,19 € / Liter",null,null,"2026-12-14","2026-12-19","c","Getränke","Wein & Sekt"],["aldi","LAVAZZA Kaffee Crema Classico","1-kg-Packung",11.99,19.99,"lowest_30d","11,99 € / kg",null,null,"2026-12-14","2026-12-19","c","Getränke","Kaffee & Espresso"],["aldi","Roter Glühwein","1-L-Flasche",1.49,1.99,"lowest_30d","1,49 € / Liter",null,null,"2026-12-14","2026-12-19","c","Getränke","Wein & Sekt"],["aldi","TANDIL Vollwaschmittel XXL","6,5-kg-Packung",8.99,null,null,"0,09 € / Anwendung",null,null,"2026-12-14","2026-12-19","c","Haushalt & Pflege","Reinigung"],["aldi","KOKETT Toilettenpapier XXL","16x200-Blatt-Packung",6.49,null,null,"0,20 € / 100 Blatt",null,null,"2026-12-14","2026-12-19","c","Haushalt & Pflege","Papierwaren"],["aldi","MEXX Duschtuch / Handtücher","Stück/2er-Packung",9.99,null,null,null,null,null,"2026-12-17","2026-12-23","c","Haushalt & Pflege","Körperpflege"],["aldi","RAMA Cremefine","250-ml-Flasche",0.79,1.49,"lowest_30d","3,16 € / Liter",null,null,"2026-12-17","2026-12-19","c","Milch & Käse","Milch & Sahne"],["aldi","GÉRAMONT Französischer Weichkäse","Packung",1.99,3.49,"lowest_30d","13,27 € / kg",null,null,"2026-12-17","2026-12-19","c","Milch & Käse","Käse & Aufschnitt"],["aldi","BRESSO Frischkäsespezialität","150-g-Becher",1.19,2.39,"lowest_30d","7,93 € / kg",null,null,"2026-12-17","2026-12-19","c","Milch & Käse","Käse & Aufschnitt"],["aldi","UP2FASHION Strickpullover","Stück",12.99,null,null,null,null,null,"2026-12-17","2026-12-23","c","Non-Food","Kleidung"],["aldi","GARDENLINE Hyazinthen","Pflanze",1.69,null,null,null,null,null,"2026-12-17","2026-12-23","c","Non-Food","Haushalt & Deko"],["aldi","UP2FASHION Leggings","Stück",4.99,null,null,null,null,null,"2026-12-17","2026-12-23","c","Non-Food","Kleidung"],["aldi","Erdbeeren","250-g-Schale",1.99,2.79,"lowest_30d","7,96 € / kg",null,null,"2026-12-14","2026-12-19","c","Obst & Gemüse","Beeren"],["aldi","Romatomaten","500-g-Schale",0.99,1.11,"lowest_30d","1,98 € / kg",null,null,"2026-12-14","2026-12-19","c","Obst & Gemüse","Tomaten"],["aldi","Brokkoli","500-g-Packung",0.99,1.11,"lowest_30d","1,98 € / kg",null,null,"2026-12-14","2026-12-19","c","Obst & Gemüse","Kohl & Brokkoli"],["aldi","VIVIL Bonbons","120-g-Packung",1.49,1.99,"lowest_30d","12,42 € / kg",null,null,"2026-12-14","2026-12-19","c","Süßes & Snacks","Gummibärchen & Bonbons"],["aldi","FUNNY-FRISCH Pom-Bär","75-g-Beutel",0.88,1.79,"lowest_30d","11,73 € / kg",null,null,"2026-12-14","2026-12-19","c","Süßes & Snacks","Chips & Salziges"],["aldi","MÖVENPICK Eis","Packung",1.49,3.99,"lowest_30d","1,86 € / Liter",null,null,"2026-12-14","2026-12-19","c","Süßes & Snacks","Eis & Desserts"],["aldi","Raclette-Platte vom Schwein","500-g-Packung",3.69,null,null,"7,38 € / kg",null,null,"2026-12-21","2026-12-26","n","Fleisch & Fisch","Schwein & Schnitzel"],["aldi","Fondueschale vom Rind","500-g-Packung",6.49,null,null,"12,98 € / kg",null,null,"2026-12-21","2026-12-26","n","Fleisch & Fisch","Hackfleisch & Rind"],["aldi","Orangen","2-kg-Netz",1.99,2.22,"lowest_30d","1,00 € / kg",null,null,"2026-12-21","2026-12-26","n","Obst & Gemüse","Zitrusfrüchte"],["kaufland","KÜHNE Sauce für Kartoffelsalat","je 250-ml-Glas",1.69,2.29,"lowest_30d","(1 l = 6.76)",null,null,"2026-12-14","2026-12-19","c","Brot & Backwaren","Konserven, Saucen & Backzutaten"],["kaufland","NESTLÉ Beba Junior 1+ oder 2+","je 800-g-Dose",11.99,15.95,"lowest_30d","(1 kg = 14.99)",null,null,"2026-12-14","2026-12-19","c","Brot & Backwaren","Konserven, Saucen & Backzutaten"],["kaufland","SALITOS Original","je 0,5-l-Dose",1.19,1.69,"lowest_30d","(1 l = 2.38)",null,null,"2026-12-14","2026-12-19","c","Brot & Backwaren","Konserven, Saucen & Backzutaten"],["kaufland","WIESBAUER Österr. Wurstspezialitäten","je 80-g-Packg.",1,2.39,"lowest_30d","(1 kg = 12.50)",null,null,"2026-12-17","2026-12-19","c","Fleisch & Fisch","Wurst & Schinken"],["kaufland","K-PURLAND WERTSCHÄTZE Steakburger vom Rind","je 2 St. = 360-g-Packg.",3.99,4.99,"lowest_30d","(1 kg = 11.09)",null,null,"2026-12-14","2026-12-19","c","Fleisch & Fisch","Hackfleisch & Rind"],["kaufland","K-PURLAND Kasseler Schälrippchen","je kg",5.49,7.99,"lowest_30d","",null,null,"2026-12-14","2026-12-19","c","Fleisch & Fisch","Schwein & Schnitzel"],["kaufland","LAUFFENER WEINGÄRTNER Schwarzriesling","je 1-l-Fl.",3.99,4.99,"lowest_30d","",null,null,"2026-12-14","2026-12-19","c","Getränke","Wein & Sekt"],["kaufland","KRAKEN Black Spiced Rum","je 0,7-l-Fl.",19.99,24.99,"lowest_30d","(1 l = 28.56)",null,null,"2026-12-14","2026-12-19","c","Getränke","Spirituosen"],["kaufland","ABERFELDY Single Malt Scotch Whisky","je 0,7-l-Fl.",29.99,42.99,"lowest_30d","(1 l = 42.85)",null,null,"2026-12-14","2026-12-19","c","Getränke","Spirituosen"],["kaufland","FINISH Spülmaschinen-Tabs oder -Caps","je Packg.",12.99,14.99,"lowest_30d","(pro Anwendung = 0.11 - 0.18)",11.99,"Mit Kaufland Card XTRA","2026-12-14","2026-12-19","c","Haushalt & Pflege","Reinigung"],["kaufland","ARIEL Voll- oder Colorwaschmittel","je Packg.",15.99,18.99,"lowest_30d","(pro Anwendung = 0.20 - 0.27)",14.99,"Mit Kaufland Card XTRA","2026-12-14","2026-12-19","c","Haushalt & Pflege","Reinigung"],["kaufland","BEVOLA Feuchtes Toilettenpapier","je 2 x 70-St.-Packg.",1,1.25,"lowest_30d","",null,null,"2026-12-17","2026-12-19","c","Haushalt & Pflege","Papierwaren"],["kaufland","COPPENRATH & WIESE Feinste Sahne","je 800-g-Packg.",7.99,16.99,"lowest_30d","(1 kg = 9.99)",null,null,"2026-12-14","2026-12-19","c","Milch & Käse","Milch & Sahne"],["kaufland","MILU Speisequark 20 % Fett i. Tr.","je 200-g-Packg.",0.59,0.85,"lowest_30d","(1 kg = 2.95)",null,null,"2026-12-14","2026-12-19","c","Milch & Käse","Joghurt & Quark"],["kaufland","K-BIO ORGANIC Bioland dtsch. Kräutertopf","je Topf",1.49,1.79,"lowest_30d","",null,null,"2026-12-14","2026-12-19","c","Non-Food","Haushalt & Deko"],["kaufland","ROWENTA Bodenstaubsauger City Space","je Stück",49.99,null,null,"",null,null,"2026-12-14","2026-12-19","c","Non-Food","Technik & Werkzeug"],["kaufland","BRUNO BANANI Damen-Strickmütze","je Stück",7.99,null,"uvp","",null,null,"2026-12-17","2026-12-19","c","Non-Food","Kleidung"],["kaufland","K-BIO Span. Bio-Cocktailrispentomaten","je 300-g-Packg.",1.99,3.49,"lowest_30d","(1 kg = 6.64)",null,null,"2026-12-14","2026-12-19","c","Obst & Gemüse","Tomaten"],["kaufland","K-BIO ORGANIC Bioland dtsch. Zwiebeln","je 1-kg-Netz",1.99,2.49,"lowest_30d","",null,null,"2026-12-14","2026-12-19","c","Obst & Gemüse","Zwiebeln & Knoblauch"],["kaufland","Kolumb./südafrik. Avocados","je 2-St.-Schale",1.99,2.99,"lowest_30d","",null,null,"2026-12-18","2026-12-18","c","Obst & Gemüse","Avocados"],["kaufland","MÖVENPICK Eis","je 800-850-ml-Packg.",1.49,3.99,"lowest_30d","(1 l = 1.76 - 1.87)",null,null,"2026-12-17","2026-12-19","c","Süßes & Snacks","Eis & Desserts"],["kaufland","K-CLASSIC Walnüsse XXL","je 1-kg-Beutel",3.99,5.99,"lowest_30d","",null,null,"2026-12-14","2026-12-19","c","Süßes & Snacks","Chips & Salziges"],["kaufland","Pizza-Donut Flammkuchen","je Stück",0.89,null,null,"",null,null,"2026-12-14","2026-12-19","c","Tiefkühl","Pizza"],["kaufland","ORIGINAL WAGNER Die Backfrische","je 310-440-g-Packg.",1.99,null,null,"(1 kg = 4.53 - 6.42)",1.66,"Mit Kaufland Card XTRA","2026-12-14","2026-12-19","c","Tiefkühl","Pizza"],["kaufland","Lammfell-Einlegesohlen","je Paar",3.99,null,null,"",null,null,"2026-12-21","2026-12-24","n","Fleisch & Fisch","Schwein & Schnitzel"],["kaufland","BRAUN Rasierer-Reinigungsspray","je 100-ml-Flasche",2.99,4.99,"lowest_30d","(1 l = 29.90)",null,null,"2026-12-21","2026-12-24","n","Haushalt & Pflege","Körperpflege"],["kaufland","PARKSIDE Akku-Bohrschrauber 20 V","je Stück",49.99,69.99,"lowest_30d","",null,null,"2026-12-21","2026-12-24","n","Non-Food","Technik & Werkzeug"],["kaufland","PATTEX Klebe-Strips","je 10-St.-Packg.",1.99,2.99,"lowest_30d","",null,null,"2026-12-21","2026-12-24","n","Non-Food","Technik & Werkzeug"],["penny","POPP Brotaufstrich","je 150 g",1.19,null,null,"7,93 € / 1 kg",null,null,"2026-12-14","2026-12-19","c","Brot & Backwaren","Brot"],["penny","NATURGUT Bio Pasta-Sauce","je 325 ml",1.25,null,null,"3,85 € / 1 l",null,null,"2026-12-14","2026-12-19","c","Brot & Backwaren","Nudeln & Reis"],["penny","DR. OETKER Löffelglück Vanille-Soße","je 500 ml",1.89,null,null,"3,78 € / 1 l",null,null,"2026-12-17","2026-12-19","c","Brot & Backwaren","Konserven, Saucen & Backzutaten"],["penny","BEST MOMENTS Schinken","je 100 g",1.69,null,null,"16,90 € / 1 kg",null,null,"2026-12-14","2026-12-19","c","Fleisch & Fisch","Wurst & Schinken"],["penny","BEST MOMENTS Salami-Trio","je 100 g",1.99,null,null,"19,90 € / 1 kg",null,null,"2026-12-14","2026-12-19","c","Fleisch & Fisch","Wurst & Schinken"],["penny","MÜHLENHOF XXL Hähnchen-Wiener","je 600 g",3.99,null,null,"6,65 € / 1 kg",null,null,"2026-12-14","2026-12-19","c","Fleisch & Fisch","Wurst & Schinken"],["penny","COCA-COLA, FANTA, SPRITE oder MEZZO MIX","je 1,25 l",0.85,null,null,"0,68 € / 1 l",null,null,"2026-12-14","2026-12-19","c","Getränke","Cola & Limonade"],["penny","HAVANA CLUB Rum","je 0,7 l",9.99,null,null,"14,27 € / 1 l",null,null,"2026-12-14","2026-12-19","c","Getränke","Spirituosen"],["penny","Rheinhessen Riesling Sauvignon Blanc","je 0,75 l",3.99,null,null,"5,32 € / 1 l",null,null,"2026-12-14","2026-12-19","c","Getränke","Wein & Sekt"],["penny","NIVEA Duschgel","je 250 ml",1.69,null,null,"6,76 € / 1 l",null,null,"2026-12-17","2026-12-19","c","Haushalt & Pflege","Körperpflege"],["penny","PERSIL Color Pulver","je 4,95 kg",16.99,null,null,"3,43 € / 1 kg",null,null,"2026-12-14","2026-12-19","c","Haushalt & Pflege",null],["penny","NATURGUT Bio Käsestücke","je 200 g",1.99,null,null,"9,95 € / 1 kg",null,null,"2026-12-14","2026-12-19","c","Milch & Käse","Käse & Aufschnitt"],["penny","BOBOLI Brotring mit Camembert","je 315 g",3.99,null,null,"12,67 € / 1 kg",null,null,"2026-12-17","2026-12-19","c","Milch & Käse","Käse & Aufschnitt"],["penny","NATURGUT Bio Reibekäse","je 150 g",1.59,null,null,"10,60 € / 1 kg",null,null,"2026-12-14","2026-12-19","c","Milch & Käse","Käse & Aufschnitt"],["penny","CAT Business-Arbeitssocken","je 3 Paar",4.99,null,null,null,null,null,"2026-12-17","2026-12-19","c","Non-Food","Kleidung"],["penny","LED-Tischlampe","je Stück",8.99,null,null,null,null,null,"2026-12-17","2026-12-19","c","Non-Food","Technik & Werkzeug"],["penny","SIMPLY SUNNY Mandeln","je 250 g",2.79,null,null,"11,16 € / 1 kg",null,null,"2026-12-14","2026-12-19","c","Obst & Gemüse",null],["penny","Heidelbeeren","je 125 g",1.79,null,null,"14,32 € / 1 kg",null,null,"2026-12-14","2026-12-19","c","Obst & Gemüse","Beeren"],["penny","Clementinen","je 1-kg-Netz",1.29,null,null,null,null,null,"2026-12-17","2026-12-19","c","Obst & Gemüse","Zitrusfrüchte"],["penny","NUTELLA Nuss-Nugat-Creme","je 1.000 g",5.55,null,null,null,null,null,"2026-12-14","2026-12-19","c","Süßes & Snacks","Schokolade"],["penny","OREO Big Pack","je 264 g",1.99,null,null,"7,54 € / 1 kg",null,null,"2026-12-17","2026-12-19","c","Süßes & Snacks","Kekse & Waffeln"],["penny","TRÜFRÜ Früchte in Schokolade","je 200 g",4.99,null,null,"24,95 € / 1 kg",null,null,"2026-12-17","2026-12-19","c","Süßes & Snacks","Schokolade"],["penny","NATURGUT Bio Olivenöl","je 750 ml",5.99,null,null,"7,99 € / 1 l",null,null,"2026-12-21","2026-12-26","n","Brot & Backwaren","Konserven, Saucen & Backzutaten"],["penny","RUGGERI Mini Croissant","je 200 g",1.49,null,null,"7,45 € / 1 kg",null,null,"2026-12-21","2026-12-26","n","Brot & Backwaren","Kuchen & Gebäck"],["penny","MÜHLENHOF Frisches Puten-Brustfilet","je 500-g-Packung",3.99,null,null,"7,98 € / 1 kg",null,null,"2026-12-21","2026-12-26","n","Fleisch & Fisch","Hähnchen & Geflügel"],["penny","WIESBAUER Frühstücks Aufschnitt","je 150 g",1.49,null,null,"9,93 € / 1 kg",null,null,"2026-12-21","2026-12-26","n","Fleisch & Fisch","Wurst & Schinken"],["penny","Italien LUGANA DOC","je 0,75 l",5.99,null,null,"7,99 € / 1 l",null,null,"2026-12-21","2026-12-26","n","Getränke",null],["penny","DESPERADOS Bier","je 0,5 l",1.44,null,null,"2,88 € / 1 l",null,null,"2026-12-21","2026-12-26","n","Getränke","Bier"],["penny","FROSCH Cremeseife Nachfüllbeutel","je 500 ml",1.69,null,null,"3,38 € / 1 l",null,null,"2026-12-21","2026-12-26","n","Haushalt & Pflege","Körperpflege"],["penny","BEST MOMENTS Französischer Camembert","je 250 g",2.69,null,null,"10,76 € / 1 kg",null,null,"2026-12-21","2026-12-26","n","Milch & Käse","Käse & Aufschnitt"],["penny","BÄRENMARKE Frischmilch","je 1 l",0.99,null,null,null,null,null,"2026-12-21","2026-12-26","n","Milch & Käse","Milch & Sahne"],["penny","CLEVER CLEAN Spraymopp","je Stück",12.99,null,null,null,null,null,"2026-12-21","2026-12-26","n","Non-Food",null],["penny","NATURGUT Bio Apfelrotkohl","je 750 g",2.69,null,null,"3,59 € / 1 kg",null,null,"2026-12-21","2026-12-26","n","Obst & Gemüse","Äpfel"],["penny","HARIBO Fruchtgummi","je 875 g",3.49,null,null,"3,99 € / 1 kg",null,null,"2026-12-21","2026-12-26","n","Süßes & Snacks","Gummibärchen & Bonbons"],["penny","TUC Cracker","je 100 g",0.99,null,null,"9,90 € / 1 kg",null,null,"2026-12-21","2026-12-26","n","Süßes & Snacks","Chips & Salziges"],["penny","NATURGUT Bio Steinofen-Pizza","je 340 g",2.49,null,null,"7,32 € / 1 kg",null,null,"2026-12-21","2026-12-26","n","Tiefkühl","Pizza"]];
+const D = RAW.map(([s,t,u,p,o,r,b,cp,cc,f,v,w,c,sc],i)=>({id:i,s,t,u,p,o,r,b,cp,cc,f,v,w,c,sc}));
+const CATS = ["Obst & Gemüse","Fleisch & Fisch","Milch & Käse","Brot & Backwaren","Süßes & Snacks","Tiefkühl","Getränke","Haushalt & Pflege","Non-Food"];
+const CC = {"Obst & Gemüse":["#d9f2c4","#3f8a2a"],"Tiefkühl":["#d4ecfb","#2a6f9e"],"Süßes & Snacks":["#fbe0ea","#b03a6a"],"Brot & Backwaren":["#f6e6c8","#a06a1c"],"Fleisch & Fisch":["#fbd9d2","#b23a2a"],"Milch & Käse":["#fff3c4","#a8861a"],"Getränke":["#e3ddfb","#5b45b8"],"Haushalt & Pflege":["#dff3f0","#2a8a7c"],"Non-Food":["#e8e8ec","#55596a"]};
+const G = {"Obst & Gemüse":'<circle cx="50" cy="56" r="22"/><path d="M50 34c2-8 8-12 14-12-1 7-6 11-14 12z" opacity=".7"/>',"Tiefkühl":'<path d="M50 24v52M27 37l46 26M27 63l46-26" stroke-width="7" stroke-linecap="round" fill="none" stroke="currentColor"/>',"Süßes & Snacks":'<rect x="32" y="38" width="36" height="24" rx="6"/><path d="M32 50l-12-10v20zM68 50l12-10v20z" opacity=".7"/>',"Brot & Backwaren":'<path d="M24 62c0-18 12-28 26-28s26 10 26 28z"/>',"Fleisch & Fisch":'<path d="M22 50c10-14 34-16 46 0-12 16-36 14-46 0z"/><path d="M68 50l12-10v20z" opacity=".7"/>',"Milch & Käse":'<path d="M24 64l52-30v30z"/>',"Getränke":'<rect x="40" y="22" width="20" height="10" rx="3" opacity=".7"/><path d="M38 34h24l4 12v28a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V46z"/>',"Haushalt & Pflege":'<rect x="36" y="38" width="28" height="38" rx="6"/><path d="M44 26h14v12H44z" opacity=".7"/>',"Non-Food":'<rect x="28" y="36" width="44" height="34" rx="6"/><path d="M40 36v-6h20v6" fill="none" stroke="currentColor" stroke-width="5"/>'};
+const img = c => { const [bg,fg]=CC[c]||["#eee","#888"]; return `<svg class="im" viewBox="0 0 100 100" style="background:${bg};color:${fg}" fill="currentColor" aria-hidden="true">${G[c]||""}</svg>`; };
+const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const eur = n => n==null?"":n.toFixed(2).replace(".",",")+" €";
+const pd = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const dlabel = s => WD[pd(s).getDay()]+" "+s.slice(8,10)+"."+s.slice(5,7)+".";
+const hasRef = d => d.r==="lowest_30d" && d.o && d.o>d.p;
+const pct = d => hasRef(d) ? Math.round((d.o-d.p)/d.o*100) : 0;
+const base = d => { const r=(d.b||"").trim(); if(!r) return null; const m=r.match(/\(?\s*1?\s*([\d.,]*\s*[a-zA-Zä]+)\s*=\s*([\d.,]+(?:\s*-\s*[\d.,]+)?)\s*\)?/); if(m) return `${m[2].replace(/\./g,",")} €/${m[1].replace(/^1\s*/,"").trim()}`; return r.replace(/\s*€\s*\/\s*/," €/").replace(/\/\s*1\s+/,"/"); };
+const valid = d => pd(d.f)>TODAY ? "ab "+dlabel(d.f) : (d.v===d.f || pd(d.v).getTime()===TODAY.getTime()) ? "nur heute" : "bis "+dlabel(d.v);
+
+// ---- state (per-viewer convenience, localStorage) ----
+const DEF = {tab:"entdecken", favs:["aldi","kaufland","penny"], active:["aldi","kaufland","penny"], week:"beide", cat:"Alle", q:"", prevCat:null, cols:2, saved:[{id:1,name:"Wocheneinkauf (Beispiel)",stores:["aldi","penny"],cat:"Alle",week:"diese"}], list:[], done:[]};
+let S; try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem("sg-proto")||"{}")); } catch(e) { S = {...DEF}; }
+const save = () => { try { localStorage.setItem("sg-proto", JSON.stringify(S)); } catch(e) {} };
+const view = document.getElementById("view"), scr = document.getElementById("scr");
+let sheet = null, toastT = null;
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; scr.querySelector(".toast")?.remove(); scr.appendChild(t); clearTimeout(toastT); toastT=setTimeout(()=>t.remove(),2600); }
+
+// ---- tabs ----
+const IC = {
+ entdecken:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ prospekte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>',
+ suchen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 4h12v17l-6-4-6 4z"/></svg>',
+ liste:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+ menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 5-6 8-6s7 2 8 6"/></svg>'};
+const TABS = [["entdecken","Entdecken"],["prospekte","Prospekte"],["suchen","Meine Suchen"],["liste","Liste"],["menu","Menü"]];
+function drawTabs(){
+  document.getElementById("tabs").innerHTML = TABS.map(([k,l])=>`<button data-tab="${k}" class="${k==="suchen"?"mid":""}" aria-current="${S.tab===k}"><span class="ic">${IC[k]}</span>${l}${k==="liste"&&S.list.length?` (${S.list.length})`:""}</button>`).join("");
+}
+document.getElementById("tabs").onclick = e => { const b=e.target.closest("button"); if(!b) return; S.tab=b.dataset.tab; save(); render(); };
+
+// ---- Entdecken ----
+function filtered(){
+  const q=S.q.trim().toLowerCase();
+  return D.filter(d => S.active.includes(d.s)
+    && (S.week==="beide" || (S.week==="diese"?d.w==="c":d.w==="n"))
+    && (q ? (d.t+" "+d.c+" "+(d.sc||"")).toLowerCase().includes(q) : (S.cat==="Alle"||d.c===S.cat)))
+   .sort((a,b)=> (a.w>b.w?1:a.w<b.w?-1:0) || CATS.indexOf(a.c)-CATS.indexOf(b.c) || pct(b)-pct(a));
+}
+function tile(d){
+  const inList=S.list.includes(d.id), st=STORES[d.s], bp=base(d);
+  return `<div class="t" data-id="${d.id}" tabindex="0" role="button" aria-label="${esc(d.t)}">${img(d.c)}
+   ${pct(d)?`<span class="b-d">-${pct(d)}%</span>`:""}${d.w==="n"?`<span class="b-n">nächste Woche</span>`:""}
+   <button class="add ${inList?"on":""}" data-add="${d.id}" aria-label="${inList?"Von Liste nehmen":"Auf die Liste"}">${inList?"✓":"+"}</button>
+   <div class="td"><span class="st" style="background:${st.c}">${st.n}</span><div class="tt">${esc(d.t)}</div>
+   <div class="pr">${hasRef(d)?`<s>${eur(d.o)}</s>`:""}<b>${eur(d.p)}</b>${bp?`<i>(${esc(bp)})</i>`:""}</div>
+   ${d.cp&&d.cc?`<div class="mu card">${esc(d.cc)}: ${eur(d.cp)}</div>`:""}
+   <div class="mu">${valid(d)}</div></div></div>`;
+}
+function entdecken(){
+  const list=filtered(), isFilter = S.cat!=="Alle"||S.week!=="beide"||S.active.join()!==S.favs.join();
+  const noNext = S.active.filter(s=>!D.some(d=>d.s===s&&d.w==="n"));
+  const grp = w => list.filter(d=>d.w===w);
+  const block = (h,arr) => arr.length?`<div class="sec">${h} · ${arr.length}</div><div class="grid g${S.cols}">${arr.map(tile).join("")}</div>`:"";
+  const placeholders = (S.week!=="diese" && !S.q) ? noNext.map(s=>`<div class="ph" style="margin-top:8px"><span class="dot" style="background:${STORES[s].c}"></span>Vorschau für ${STORES[s].n} folgt in Kürze. Schau später nochmal rein.</div>`).join("") : "";
+  return `<div class="hd">
+    <div class="row"><div class="h1">Entdecken</div>
+      <button class="pill" id="storesBtn" aria-haspopup="dialog">Läden: ${S.active.length} ▾</button>
+      <button class="pill" id="colsBtn" aria-label="Spalten umschalten">${S.cols===2?"▦ 2":"▦ 3"}</button></div>
+    <div class="search"><input id="q" placeholder="${S.cat!=="Alle"&&!S.q?`In allen Kategorien suchen …`:"Suchen, z. B. Brokkoli, Käse, Pizza"}" value="${esc(S.q)}" autocomplete="off"><button id="qx" aria-label="Suche löschen" ${S.q?"":"hidden"}>×</button></div>
+    <div class="seg" role="group" aria-label="Woche">${[["diese","Diese Woche"],["naechste","Nächste"],["beide","Beide"]].map(([k,l])=>`<button data-week="${k}" aria-pressed="${S.week===k}">${l}</button>`).join("")}</div>
+  </div>
+  <div class="chips" id="cats">${["Alle",...CATS].map(c=>`<button class="pill" data-cat="${esc(c)}" aria-pressed="${!S.q&&S.cat===c}">${esc(c)}</button>`).join("")}</div>
+  ${S.q?`<div class="info">Suche „${esc(S.q)}“ über alle Kategorien${S.prevCat&&S.prevCat!=="Alle"?` · X bringt dich zurück zu „${esc(S.prevCat)}“`:""}</div>`:""}
+  ${isFilter&&!S.q?`<div class="save"><span>${S.active.map(s=>STORES[s].n).join(", ")} · ${S.cat} · ${S.week==="beide"?"beide Wochen":S.week==="diese"?"diese Woche":"nächste Woche"}</span><button class="pill" id="saveSearch">Als Meine Suche speichern</button></div>`:""}
+  ${placeholders}
+  ${list.length? (S.week==="beide" ? block("Diese Woche",grp("c")) + block("Nächste Woche",grp("n")) : block(S.week==="diese"?"Diese Woche":"Nächste Woche",list)) : `<div class="empty">Keine Angebote für diese Auswahl.${S.q?" Die Suche findet aktuell nur Wörter im Namen oder der Kategorie; die schlaue Suche (Steak → Rind → Fleisch) kommt mit der Kategorisierung.":""}</div>`}
+  <div style="height:16px"></div>`;
+}
+function bindEntdecken(){
+  const q=document.getElementById("q");
+  q.oninput = () => {
+    if(!S.q && q.value) S.prevCat = S.cat;  // search starts: remember the filter state
+    S.q = q.value; if(!S.q && S.prevCat!=null){ S.cat=S.prevCat; S.prevCat=null; }
+    save(); const pos=q.selectionStart; render(); const n=document.getElementById("q"); n.focus(); n.setSelectionRange(pos,pos);
+  };
+  document.getElementById("qx").onclick = () => { S.q=""; if(S.prevCat!=null){ S.cat=S.prevCat; S.prevCat=null; } save(); render(); };
+  view.querySelectorAll("[data-week]").forEach(b=>b.onclick=()=>{S.week=b.dataset.week;save();render();});
+  view.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{S.cat=b.dataset.cat;S.q="";S.prevCat=null;save();render();});
+  document.getElementById("colsBtn").onclick=()=>{S.cols=S.cols===2?3:2;save();render();};
+  document.getElementById("storesBtn").onclick=storesSheet;
+  const ss=document.getElementById("saveSearch"); if(ss) ss.onclick=saveSearchSheet;
+}
+
+// ---- sheets ----
+function openSheet(html, bind){ closeSheet(); sheet=document.createElement("div"); sheet.className="ov"; sheet.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; scr.appendChild(sheet); sheet.onclick=e=>{ if(e.target===sheet) closeSheet(); }; sheet.querySelector(".x")?.addEventListener("click",closeSheet); bind&&bind(sheet); }
+function closeSheet(){ sheet?.remove(); sheet=null; }
+function storesSheet(){
+  const html = () => `<button class="x" aria-label="Schließen">×</button><h3>Läden</h3>
+   <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="pill" id="onlyFav" style="background:#0B132B">Nur Favoriten</button><button class="pill" id="allSt" style="background:#0B132B">Alle verfügbaren</button></div>
+   ${Object.entries(STORES).map(([k,s])=>`<div class="opt ${s.off?"off":""}"><label><input type="checkbox" data-st="${k}" ${S.active.includes(k)?"checked":""} ${s.off?"disabled":""}><span class="st" style="background:${s.c}">${s.n}</span>${s.off?`<small style="font-weight:500;color:#64748B">derzeit nicht verfügbar</small>`:""}</label>${s.off?"":`<button class="hrt ${S.favs.includes(k)?"on":""}" data-fav="${k}" aria-label="Favorit">${S.favs.includes(k)?"♥":"♡"}</button>`}</div>`).join("")}
+   <p class="note">Herz = Favorit (dauerhaft). Haken = was du gerade siehst. Beides bleibt gespeichert. Lidl und Netto haben aktuell keine erlaubte, saubere Datenquelle.</p>
+   <button class="btn" id="doneSt">Fertig</button>`;
+  const bind = sh => {
+    sh.querySelectorAll("[data-st]").forEach(i=>i.onchange=()=>{ const k=i.dataset.st; S.active=i.checked?[...new Set([...S.active,k])]:S.active.filter(x=>x!==k); save(); render(true); });
+    sh.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{ const k=b.dataset.fav; S.favs=S.favs.includes(k)?S.favs.filter(x=>x!==k):[...S.favs,k]; save(); sh.querySelector(".sheet").innerHTML=html(); bind(sh); render(true); });
+    sh.querySelector("#onlyFav").onclick=()=>{S.active=[...S.favs];save();sh.querySelector(".sheet").innerHTML=html();bind(sh);render(true);};
+    sh.querySelector("#allSt").onclick=()=>{S.active=Object.keys(STORES).filter(k=>!STORES[k].off);save();sh.querySelector(".sheet").innerHTML=html();bind(sh);render(true);};
+    sh.querySelector("#doneSt").onclick=closeSheet; sh.querySelector(".x").onclick=closeSheet;
+  };
+  openSheet(html(), bind);
+}
+function saveSearchSheet(){
+  openSheet(`<button class="x" aria-label="Schließen">×</button><h3>Als Meine Suche speichern</h3>
+   <p class="note" style="margin-top:0">${S.active.map(s=>STORES[s].n).join(", ")} · ${esc(S.cat)} · ${S.week==="beide"?"beide Wochen":S.week==="diese"?"diese Woche":"nächste Woche"}</p>
+   <div class="search" style="background:#e2e8f0"><input id="sname" placeholder="Name, z. B. Süßigkeiten" style="color:#0B132B" maxlength="40"></div>
+   <button class="btn" id="sdo">Speichern</button>`, sh=>{
+     const i=sh.querySelector("#sname"); i.focus();
+     const go=()=>{ const n=i.value.trim()||S.cat; S.saved.push({id:Date.now(),name:n,stores:[...S.active],cat:S.cat,week:S.week}); save(); closeSheet(); toast(`„${n}“ gespeichert – im Tab Meine Suchen`); render(); };
+     sh.querySelector("#sdo").onclick=go; i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } };
+   });
+}
+function detailSheet(id){
+  const d=D[id], st=STORES[d.s], bp=base(d), inList=S.list.includes(id);
+  openSheet(`<button class="x" aria-label="Schließen">×</button>
+   <span class="st" style="background:${st.c}">${st.n}</span>${pct(d)?` <span class="st" style="background:#e8452c">-${pct(d)}%</span>`:""}
+   <h3>${esc(d.t)}</h3><div class="mu" style="color:#64748B">${esc(d.u||"")}</div>
+   <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px"><span class="bigp">${eur(d.p)}</span>${bp?`<span style="color:#64748B">(${esc(bp)})</span>`:""}</div>
+   ${hasRef(d)?`<div class="note" style="margin-top:2px">Niedrigster Preis der letzten 30 Tage: ${eur(d.o)} · du sparst ${eur(d.o-d.p)}</div>`:d.r==="uvp"?`<div class="note" style="margin-top:2px">Händler nennt nur eine UVP – kein Streichpreis angezeigt.</div>`:""}
+   ${d.cp&&d.cc?`<div class="note" style="margin-top:2px">${esc(d.cc)}: <b>${eur(d.cp)}</b></div>`:""}
+   <div style="margin-top:10px">
+    <div class="kv"><span>Gültig</span><span>${pd(d.f)>TODAY?"ab ":"seit "}${dlabel(d.f)} bis ${dlabel(d.v)}</span></div>
+    <div class="kv"><span>Kategorie</span><span>${esc(d.c)}${d.sc?" · "+esc(d.sc):""}</span></div>
+    <div class="kv"><span>Quelle</span><span>${st.n}-Website</span></div>
+    <div class="kv"><span>Daten</span><span>Stand 18.12., 05:00 Uhr</span></div>
+   </div>
+   <p class="note">Angaben ohne Gewähr. Maßgeblich sind Preis und Verfügbarkeit im Markt. Keine Partnerschaft mit dem Händler.</p>
+   <button class="btn sec2" id="srcl">Angebot beim Händler ansehen</button>
+   <button class="btn sec2" id="rep" style="color:#b91c1c">Falschen Preis melden</button>
+   <button class="btn" id="addl">${inList?"Von der Liste nehmen":"Auf die Einkaufsliste"}</button>`, sh=>{
+     sh.querySelector("#srcl").onclick=()=>toast("In der App öffnet sich hier die Händler-Seite.");
+     sh.querySelector("#rep").onclick=e=>{ e.target.textContent="Danke, Meldung gesendet"; e.target.disabled=true; };
+     sh.querySelector("#addl").onclick=()=>{ toggleList(id); closeSheet(); };
+   });
+}
+const FREE_MAX = 20;
+function toggleList(id){
+  if(S.list.includes(id)){ S.list=S.list.filter(x=>x!==id); S.done=S.done.filter(x=>x!==id); }
+  else { if(S.list.length>=FREE_MAX){ toast(`Gratis-Version: max. ${FREE_MAX} Artikel. Mit Pro unbegrenzt (Paywall kommt später).`); return; } S.list.push(id); }
+  save(); render(true);
+}
+
+// ---- Prospekte ----
+const PURL = {aldi:"aldi-nord.de/prospekte",kaufland:"filiale.kaufland.de/prospekte",lidl:"lidl.de/online-prospekte",netto:"netto-online.de",penny:"penny.de/angebote"};
+function prospekte(){
+  const row=k=>`<div class="mrow" style="cursor:default"><span><span class="st" style="background:${STORES[k].c}">${STORES[k].n}</span><br><small>Prospekt auf ${PURL[k]} öffnen ↗</small></span><button class="hrt" data-pfav="${k}" style="background:none;border:0;font-size:22px;color:${S.favs.includes(k)?"#e11d48":"#64748B"};width:44px;height:44px;cursor:pointer" aria-label="Favorit">${S.favs.includes(k)?"♥":"♡"}</button></div>`;
+  const keys=Object.keys(STORES), f=keys.filter(k=>S.favs.includes(k)), r=keys.filter(k=>!S.favs.includes(k));
+  return `<div class="hd"><div class="h1">Prospekte</div></div><div class="pad" style="padding-top:0">
+   <div class="info" style="margin:0 0 10px">Offizielle Prospekte direkt beim Händler. Wir zeigen keine kopierten Prospekt-Seiten.</div>
+   ${f.length?`<div class="mh">Deine Läden</div>${f.map(row).join("")}<div style="height:1px;background:#2c3a63;margin:14px 0"></div>`:""}
+   <div class="mh">${f.length?"Weitere Läden":"Alle Läden"}</div>${r.map(row).join("")}
+   <p class="note" style="color:#64748B">Händlernamen dienen nur der Zuordnung. Keine Partnerschaft mit den Händlern.</p></div>`;
+}
+
+// ---- Meine Suchen ----
+function suchen(){
+  return `<div class="hd"><div class="h1">Meine Suchen</div></div><div class="pad" style="padding-top:0">
+   ${S.saved.length?S.saved.map(s=>{ const n=D.filter(d=>s.stores.includes(d.s)&&(s.cat==="Alle"||d.c===s.cat)&&(s.week==="beide"||(s.week==="diese"?d.w==="c":d.w==="n"))).length;
+     return `<div class="card2"><div class="row"><b style="flex:1;font-size:16px">${esc(s.name)}</b><span class="st" style="background:#b8f5d0;color:#0B132B">${n} Angebote</span></div>
+      <div class="mu" style="color:#94A3B8;margin:4px 0 8px">${s.stores.map(k=>STORES[k].n).join(", ")} · ${esc(s.cat)} · ${s.week==="beide"?"beide Wochen":s.week==="diese"?"diese Woche":"nächste Woche"}</div>
+      <div class="row"><button class="pill" data-open="${s.id}" style="background:#b8f5d0;color:#0B132B">Öffnen</button><button class="pill" data-delsearch="${s.id}">Löschen</button></div></div>`}).join("")
+   :`<div class="empty">Noch keine gespeicherten Suchen. Setze im Tab Entdecken Läden, Woche oder Kategorie und tippe „Als Meine Suche speichern“.</div>`}
+   <p class="note" style="color:#64748B">Jede gespeicherte Suche zeigt automatisch die Angebote der aktuellen Woche. Gratis: 3 gespeicherte Suchen, Pro: unbegrenzt (Vorschlag).</p></div>`;
+}
+function bindSuchen(){
+  view.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{ const s=S.saved.find(x=>x.id==b.dataset.open); Object.assign(S,{active:[...s.stores],cat:s.cat,week:s.week,q:"",prevCat:null,tab:"entdecken"}); save(); render(); toast(`Suche „${s.name}“ geladen`); });
+  view.querySelectorAll("[data-delsearch]").forEach(b=>b.onclick=()=>{ S.saved=S.saved.filter(x=>x.id!=b.dataset.delsearch); save(); render(); });
+}
+
+// ---- Liste ----
+function liste(){
+  const items=S.list.map(id=>D[id]).filter(Boolean);
+  if(!items.length) return `<div class="hd"><div class="h1">Einkaufsliste</div></div><div class="empty">Deine Liste ist leer. Tippe im Tab Entdecken auf das Plus einer Kachel.</div>`;
+  const byStore = Object.keys(STORES).filter(k=>items.some(d=>d.s===k));
+  const sum = items.filter(d=>!S.done.includes(d.id)).reduce((a,d)=>a+d.p,0);
+  return `<div class="hd"><div class="row"><div class="h1">Einkaufsliste</div><span class="mu" style="color:#94A3B8">${items.length}/${FREE_MAX}</span></div><div class="mu" style="color:#94A3B8">Noch zu kaufen: ${eur(sum)}</div></div><div class="pad" style="padding-top:0">
+   ${byStore.map(k=>`<div class="grp"><span class="st" style="background:${STORES[k].c};font-size:12px;padding:3px 8px">${STORES[k].n}</span></div>
+     ${["c","n"].map(w=>{ const g=items.filter(d=>d.s===k&&d.w===w); return g.length?`<div class="sub">${w==="c"?"Diese Woche":"Nächste Woche"}</div>`+g.map(d=>`<div class="swipewrap"><span class="del">Löschen</span><div class="lrow ${S.done.includes(d.id)?"done":""}" data-row="${d.id}">
+       <button class="ck" data-ck="${d.id}" aria-label="Abhaken">${S.done.includes(d.id)?"✓":""}</button>${img(d.c)}
+       <div style="flex:1"><div class="lt">${esc(d.t)}</div><div class="mu" style="color:#94A3B8">${valid(d)}${base(d)?" · "+esc(base(d)):""}</div></div><span class="lp">${eur(d.p)}</span></div></div>`).join(""):"" }).join("")}`).join("")}
+   <p class="note" style="color:#64748B">Nach links wischen zum Löschen. Abgelaufene Angebote verschwinden automatisch.</p>
+   <button class="btn sec2" id="clearL">Liste leeren</button></div>`;
+}
+function bindListe(){
+  view.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.ck; S.done=S.done.includes(id)?S.done.filter(x=>x!==id):[...S.done,id]; save(); render(true); });
+  const c=document.getElementById("clearL"); if(c) c.onclick=()=>{ if(c.dataset.confirm){ S.list=[]; S.done=[]; save(); render(); } else { c.dataset.confirm=1; c.textContent="Wirklich alles löschen? Nochmal tippen"; c.style.color="#b91c1c"; } };
+  view.querySelectorAll("[data-row]").forEach(el=>{
+    let x0=null, dx=0;
+    el.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return; x0=e.clientX; dx=0; el.setPointerCapture(e.pointerId); el.style.transition="none"; });
+    el.addEventListener("pointermove",e=>{ if(x0==null) return; dx=Math.min(0,e.clientX-x0); el.style.transform=`translateX(${dx}px)`; });
+    const end=()=>{ if(x0==null) return; el.style.transition=""; if(dx<-90){ el.style.transform="translateX(-110%)"; const id=+el.dataset.row; setTimeout(()=>{ S.list=S.list.filter(i=>i!==id); S.done=S.done.filter(i=>i!==id); save(); render(true); toast("Artikel entfernt"); },150);} else el.style.transform=""; x0=null; };
+    el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
+  });
+}
+
+// ---- Menü ----
+function menu(){
+  const r=(t,s)=>`<button class="mrow" data-ph="${esc(t)}">${t}${s?`<small>${s}</small>`:"<small>›</small>"}</button>`;
+  return `<div class="hd"><div class="h1">Menü</div></div><div class="pad" style="padding-top:0">
+   <div class="card2"><b>Gratis-Version</b><div class="mu" style="color:#94A3B8;margin-top:4px">1 Liste · 20 Artikel · 3 Märkte · Werbung</div>
+    <button class="btn" style="background:#b8f5d0;color:#0B132B" data-ph="Pro 7 Tage gratis testen">Pro 7 Tage gratis testen</button><div class="mu" style="color:#94A3B8;margin-top:6px">danach 6,99 €/Monat, jederzeit kündbar</div></div>
+   <div class="mh">Konto</div>${r("Anmelden / Registrieren")}${r("Meine Daten exportieren")}${r("Konto löschen")}
+   <div class="mh">Abo</div>${r("Abo kündigen / verwalten")}${r("Käufe wiederherstellen")}
+   <div class="mh">Datenschutz & Werbung</div>${r("Werbe-Einwilligung ändern","personalisiert: nein")}
+   <div class="mh">Rechtliches</div>${r("Impressum")}${r("Datenschutzerklärung")}${r("AGB")}${r("Datenquellen & Hinweise")}${r("Takedown / Kontakt für Händler")}
+   <p class="note" style="color:#64748B">Diese Punkte sind im Prototyp Platzhalter (Woche 2 der Roadmap).</p></div>`;
+}
+
+// ---- render ----
+function render(keep){
+  const top = keep ? view.scrollTop : 0;
+  drawTabs();
+  const V={entdecken,prospekte,suchen,liste,menu}[S.tab];
+  view.innerHTML = V();
+  if(S.tab==="entdecken") bindEntdecken();
+  if(S.tab==="suchen") bindSuchen();
+  if(S.tab==="liste") bindListe();
+  if(S.tab==="prospekte") view.querySelectorAll("[data-pfav]").forEach(b=>b.onclick=()=>{ const k=b.dataset.pfav; S.favs=S.favs.includes(k)?S.favs.filter(x=>x!==k):[...S.favs,k]; save(); render(true); });
+  if(S.tab==="menu") view.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>toast(`„${b.dataset.ph}“ – kommt in Woche 2.`));
+  view.scrollTop = top;
+}
+view.addEventListener("click",e=>{
+  const a=e.target.closest("[data-add]"); if(a){ e.stopPropagation(); toggleList(+a.dataset.add); return; }
+  const t=e.target.closest(".t[data-id]"); if(t) detailSheet(+t.dataset.id);
+});
+view.addEventListener("keydown",e=>{ const t=e.target.closest?.(".t[data-id]"); if(t&&(e.key==="Enter"||e.key===" ")&&!e.target.closest("button")){ e.preventDefault(); detailSheet(+t.dataset.id); } });
+document.getElementById("reset").onclick=()=>{ S={...DEF,saved:[...DEF.saved]}; save(); closeSheet(); render(); };
+render();
+}
+</script>

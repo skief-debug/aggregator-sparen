@@ -1,0 +1,189 @@
+<title>Kachel-Varianten aggreGATOR</title>
+<meta name="claude:search" content="Klickbarer Handy-Prototyp mit zehn Varianten für Angebotskacheln einer Supermarkt-Angebots-App. Man schaltet zwischen den Varianten um, tippt Kacheln auf die Einkaufsliste und markiert Favoriten. Echte Wochenangebote von Lidl, ALDI, Penny, Netto und Kaufland in einem Telefonrahmen, daneben die Erklärung des UX-Vorteils.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0d0c);--ink:light-dark(#111,#f2f2f0);--mut:light-dark(#5f6360,#a3a7a4);--line:light-dark(#e6e7e5,#262826);--mint:#b8f5d0;--mintInk:light-dark(#0b3b22,#b8f5d0);--card:#fff;--cardInk:#141514;--cardMut:#6a6e6b;--hot:#e8452c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--mint);color:#0b1a12}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:.5em 0 0;max-width:62ch}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:18px}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #0b1a12;background:transparent;color:#0b1a12;font:600 15px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:#0b1a12;color:var(--mint)}
+.chips button .star{color:#e8452c}
+.wrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,4vw,56px);max-width:1240px;align-items:start}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.phone{background:#121312;border-radius:40px;padding:12px;box-shadow:0 20px 50px #0003;max-width:400px;width:100%;justify-self:center}
+.screen{background:#f4f5f3;border-radius:30px;height:min(780px,78vh);overflow:auto;color:var(--cardInk)}
+.bar{position:sticky;top:0;z-index:3;background:#f4f5f3;padding:14px 14px 10px;border-bottom:1px solid #e3e4e2}
+.bar b{font:700 20px "Space Grotesk",sans-serif}
+.bar .row{display:flex;justify-content:space-between;align-items:center}
+.bar .meta{font-size:13px;color:var(--cardMut)}
+.listc{font-size:13px;font-weight:600;background:#111;color:#fff;border-radius:12px;padding:2px 10px}
+.feed{padding:12px}
+.side h2{font-size:clamp(26px,3vw,36px)}
+.side .why{font-size:17px;max-width:60ch}
+.side dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:18px 0}
+.side dt{font-weight:700}.side dd{margin:0;color:var(--mut)}
+.fav{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ink);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer}
+.fav[aria-pressed=true]{background:var(--hot);color:#fff}
+.pick{margin-top:22px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px}
+.pick b{color:var(--mintInk)}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+button:focus-visible,.t:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+/* shared tile bits */
+.t{background:var(--card);border-radius:14px;overflow:hidden;position:relative;cursor:pointer;box-shadow:0 1px 2px #0000000f;color:var(--cardInk)}
+.t.on{outline:2.5px solid #111}
+.st{display:inline-block;font:700 11px Inter,sans-serif;padding:2px 7px;border-radius:6px;letter-spacing:.01em}
+.img{display:block;width:100%;aspect-ratio:1/1}
+.ti{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mu{font-size:12px;color:var(--cardMut)}
+.pr{font:700 20px "Space Grotesk",sans-serif}
+.old{font-size:12px;color:var(--cardMut);text-decoration:line-through}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.add{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font:700 18px Inter;line-height:1}
+.t.on .add{background:#1f9d55}
+.sec{font:700 13px Inter,sans-serif;text-transform:none;color:var(--cardMut);margin:16px 2px 8px}
+@media (prefers-reduced-motion:no-preference){.t{transition:transform .12s}.t:active{transform:scale(.98)}}
+</style>
+
+<section class="band top">
+  <h1>Welche Kachel passt?</h1>
+  <p>Zehn Varianten der Angebotskachel aus dem UX-Plan, mit echten Angeboten dieser Woche. Variante wählen, im Handy durchscrollen, Kacheln antippen (legt sie auf die Liste) und gute Varianten mit Stern merken.</p>
+  <div class="chips" id="chips"></div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="phone"><div class="screen" id="screen">
+      <div class="bar"><div class="row"><b>Entdecken</b><span class="listc" id="lc">Liste 0</span></div><div class="meta">Stand Mo 14.12. · 5 Läden · diese Woche</div></div>
+      <div class="feed" id="feed"></div>
+    </div></div>
+    <div class="side">
+      <h2 id="vt"></h2>
+      <p class="why" id="vw"></p>
+      <dl id="vd"></dl>
+      <button class="fav" id="fav" aria-pressed="false">Variante merken</button>
+      <div class="pick" id="pick"></div>
+      <p class="note">Produktbilder sind gezeichnete Platzhalter pro Kategorie, weil diese Seite keine fremden Bilder laden darf. In der App stehen dort die echten Fotos. Alle Titel, Preise, Rabatte und Gültigkeiten sind echte Angebote vom 14.12.2026.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const TODAY = new Date(2026, 11, 14);
+const S = {lidl:["Lidl","#0050aa","#fff"],aldi:["ALDI","#00005f","#fff"],penny:["Penny","#cd1414","#fff"],netto:["Netto","#ffe500","#111"],kaufland:["Kaufland","#e10915","#fff"]};
+const D = [
+["kaufland","Dtsch./niederl. Spitzkohl, lose","je Stück",0.99,1.79,45,"","2026-12-14","2026-12-19","Obst & Gemüse"],
+["aldi","MÖVENPICK Eis","Packung",1.49,3.99,63,"1,86 € / Liter","2026-12-14","2026-12-19","Tiefkühl"],
+["penny","Oreo Original","",1.99,null,0,"6,46 € / 1 kg","2026-12-17","2026-12-19","Süßes & Snacks"],
+["kaufland","MILKA Schokolade","je 85–100-g-Tafel",0.79,1.99,60,"1 kg = 7,90–9,30 €","2026-12-14","2026-12-14","Süßes & Snacks"],
+["aldi","BARILLA Maccheroni No. 44","1-kg-Packung",1.39,3.99,65,"1,39 € / kg","2026-12-17","2026-12-23","Brot & Backwaren"],
+["penny","Mühlenhof Hackfleisch Gemischt XXL","",4.99,null,0,"6,24 € / 1 kg","2026-12-14","2026-12-19","Fleisch & Fisch"],
+["netto","Gazi Schafskäse","",1.99,null,0,"13,27 € / 1 kg","2026-12-14","2026-12-19","Milch & Käse"],
+["kaufland","ROTKÄPPCHEN Sekt","je 0,75-l-Fl.",2.39,4.99,52,"1 l = 3,19 €","2026-12-14","2026-12-19","Getränke"],
+["lidl","Milbona Butterkäse","",1.99,null,0,"4,97 € / 1 kg","2026-12-14","2026-12-19","Milch & Käse"],
+["aldi","RAMA Cremefine","250-ml-Flasche",0.79,1.49,47,"3,16 € / Liter","2026-12-17","2026-12-19","Milch & Käse"],
+["penny","Costa Ofen-Fisch","",2.99,null,0,"7,48 € / 1 kg","2026-12-14","2026-12-19","Tiefkühl"],
+["kaufland","COPPENRATH & WIESE Feinste Sahne","je 800-g-Packg.",7.99,16.99,53,"1 kg = 9,99 €","2026-12-14","2026-12-14","Tiefkühl"],
+["netto","Jingold Rote Kiwi","",1.69,null,0,"0,56 € / Stk","2026-12-14","2026-12-19","Obst & Gemüse"],
+["aldi","FUNNY-FRISCH Pom-Bär","75-g-Beutel",0.88,1.79,51,"11,73 € / kg","2026-12-14","2026-12-19","Süßes & Snacks"],
+["lidl","Tomaten-Mix","",2.49,null,0,"4,98 € / 1 kg","2026-12-14","2026-12-19","Obst & Gemüse"],
+["penny","San Fabio Pasta Penne","",0.59,null,0,"1,18 € / 1 kg","2026-12-14","2026-12-19","Brot & Backwaren"],
+["aldi","MILKA Tafelschokolade","Packung",0.75,1.99,62,"8,62 € / kg","2026-12-14","2026-12-19","Süßes & Snacks"],
+["netto","Glücksblatt Toilettenpapier","",5.99,null,0,"0,37 € / Stk","2026-12-14","2026-12-19","Haushalt & Pflege"],
+["lidl","Deluxe Birnen-Feigen-Haselnuss-Baguette","",1.99,null,0,"4,97 € / 1 kg","2026-12-14","2026-12-19","Brot & Backwaren"],
+["penny","Meßmer Wintertee","",1.69,null,0,"33,80 € / 1 kg","2026-12-14","2026-12-19","Getränke"],
+["kaufland","Pizza-Donut Flammkuchen","je Stück",0.89,null,0,"","2026-12-14","2026-12-19","Tiefkühl"],
+["lidl","Deluxe Torte","",4.49,null,0,"8,98 € / 1 kg","2026-12-14","2026-12-19","Süßes & Snacks"],
+["penny","Sagrotan Allzweckreiniger","",2.79,null,0,"3,72 € / 1 l","2026-12-17","2026-12-19","Haushalt & Pflege"],
+["penny","Würz&Co Senf","",0.59,null,0,"2,95 € / 1 l","2026-12-14","2026-12-19","Brot & Backwaren"]
+].map(([s,t,u,p,o,d,b,f,v,c],i)=>({i,s,t,u,p,o,d,b,f,v,c}));
+
+const C = {"Obst & Gemüse":["#d9f2c4","#3f8a2a"],"Tiefkühl":["#d4ecfb","#2a6f9e"],"Süßes & Snacks":["#fbe0ea","#b03a6a"],"Brot & Backwaren":["#f6e6c8","#a06a1c"],"Fleisch & Fisch":["#fbd9d2","#b23a2a"],"Milch & Käse":["#fff3c4","#a8861a"],"Getränke":["#e3ddfb","#5b45b8"],"Haushalt & Pflege":["#dff3f0","#2a8a7c"]};
+const G = {
+ "Obst & Gemüse":'<circle cx="50" cy="56" r="22"/><path d="M50 34c2-8 8-12 14-12-1 7-6 11-14 12z" opacity=".7"/>',
+ "Tiefkühl":'<path d="M50 24v52M27 37l46 26M27 63l46-26" stroke-width="7" stroke-linecap="round" fill="none" stroke="currentColor"/>',
+ "Süßes & Snacks":'<rect x="32" y="38" width="36" height="24" rx="6"/><path d="M32 50l-12-10v20zM68 50l12-10v20z" opacity=".7"/>',
+ "Brot & Backwaren":'<path d="M24 62c0-18 12-28 26-28s26 10 26 28z"/><path d="M38 44l4 10M50 42v12M62 44l-4 10" stroke="#fff" stroke-width="3" opacity=".6"/>',
+ "Fleisch & Fisch":'<path d="M22 50c10-14 34-16 46 0-12 16-36 14-46 0z"/><path d="M68 50l12-10v20z" opacity=".7"/>',
+ "Milch & Käse":'<path d="M24 64l52-30v30z"/><circle cx="58" cy="54" r="4" fill="#fff" opacity=".6"/><circle cx="66" cy="46" r="3" fill="#fff" opacity=".6"/>',
+ "Getränke":'<rect x="40" y="22" width="20" height="10" rx="3" opacity=".7"/><path d="M38 34h24l4 12v28a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V46z"/>',
+ "Haushalt & Pflege":'<rect x="36" y="38" width="28" height="38" rx="6"/><path d="M44 26h14v12H44z" opacity=".7"/><path d="M58 28h10" stroke="currentColor" stroke-width="4"/>'
+};
+const img = (c,cls="img") => { const [bg,fg]=C[c]||["#eee","#888"]; return `<svg class="${cls}" viewBox="0 0 100 100" style="background:${bg};color:${fg}" fill="currentColor" aria-hidden="true">${G[c]||""}</svg>`; };
+const esc = s => String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const eur = n => n.toFixed(2).replace(".",",")+" €";
+const pd = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const days = x => Math.round((pd(x.v)-TODAY)/864e5);
+const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const until = x => { const n=days(x); return n<=0?"nur heute":n===1?"bis morgen":"bis "+WD[pd(x.v).getDay()]+" "+x.v.slice(8,10)+"."+x.v.slice(5,7)+"."; };
+const starts = x => pd(x.f)>TODAY ? "ab "+WD[pd(x.f).getDay()]+" "+x.f.slice(8,10)+"."+x.f.slice(5,7)+"." : "";
+const st = (x,sm) => { const [n,b,f]=S[x.s]; return `<span class="st" style="background:${b};color:${f}${sm?";font-size:10px;padding:1px 5px":""}">${n}</span>`; };
+const amp = x => { const n=days(x); return n<=0?"#e8452c":n<=2?"#f0a020":"#1f9d55"; };
+const save = x => x.o ? x.o-x.p : 0;
+
+const V = [
+ {n:"Klassisch",w:"Großes Bild, Rabatt oben links auf dem Bild, Preis groß darunter. Das bekannte Muster aus Prospekt-Apps.",
+  pro:"Sofort vertraut, kein Lernaufwand. Der Rabatt sitzt dort, wo das Auge zuerst hinschaut.",con:"Viel Bildfläche pro Angebot, weniger Angebote pro Bildschirm.",
+  r:xs=>`<div class="g2">${xs.map(x=>`<div class="t" data-i="${x.i}" tabindex="0">${img(x.c)}${x.d?`<span style="position:absolute;left:8px;top:8px;background:#e8452c;color:#fff;font:700 14px 'Space Grotesk';padding:3px 8px;border-radius:8px">-${x.d}%</span>`:""}<div style="padding:9px 10px 12px">${st(x)}<div class="ti" style="margin-top:6px">${esc(x.t)}</div><div class="mu">${esc(x.u||x.b)}</div><div style="display:flex;gap:6px;align-items:baseline;margin-top:6px"><span class="pr">${eur(x.p)}</span>${x.o?`<span class="old">${eur(x.o)}</span>`:""}</div><div class="mu">${until(x)}</div></div><span class="add">+</span></div>`).join("")}</div>`},
+ {n:"Rabatt-Schärpe",w:"Der Rabatt läuft als schräge Schärpe über die Ecke, das Ende der Gültigkeit als farbiger Streifen am Kachelboden.",
+  pro:"Starke Angebote springen beim Scrollen heraus, ohne den Text zu überdecken. Der Bodenstreifen zeigt die Restzeit, ohne dass man lesen muss.",con:"Kacheln ohne Streichpreis wirken daneben schwächer.",
+  r:xs=>`<div class="g2">${xs.map(x=>`<div class="t" data-i="${x.i}" tabindex="0">${img(x.c)}${x.d?`<span style="position:absolute;right:-34px;top:14px;transform:rotate(45deg);background:#e8452c;color:#fff;font:700 13px Inter;width:130px;text-align:center;padding:3px 0">-${x.d}%</span>`:""}<div style="padding:9px 10px 14px"><div class="ti">${esc(x.t)}</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><span class="pr">${eur(x.p)}</span>${st(x,1)}</div></div><div style="background:${amp(x)};color:#fff;font:600 12px Inter;padding:4px 10px">${until(x)}</div></div>`).join("")}</div>`},
+ {n:"Preis zuerst",w:"Der Preis steht ganz oben und riesig, das Bild ist klein in der Ecke. Gedacht für Leute, die nach Preis scannen.",
+  pro:"Beim Vergleichen über Läden zählt der Preis. Hier liest man ihn zuerst, ohne Umweg über das Bild.",con:"Weniger appetitlich, das Bild verliert an Wirkung.",
+  r:xs=>`<div class="g2">${xs.map(x=>`<div class="t" data-i="${x.i}" tabindex="0" style="padding:12px"><div style="display:flex;justify-content:space-between;gap:6px"><div><div style="font:700 26px 'Space Grotesk';line-height:1">${eur(x.p)}</div>${x.o?`<div class="old">${eur(x.o)}</div>`:`<div class="mu">${esc(x.b)}</div>`}</div>${img(x.c,"").replace('style="background','style="width:52px;height:52px;border-radius:10px;flex:none;background')}</div><div class="ti" style="margin-top:10px">${esc(x.t)}</div><div style="display:flex;gap:6px;align-items:center;margin-top:8px">${st(x,1)}${x.d?`<b style="color:#e8452c;font-size:13px">-${x.d}%</b>`:""}<span class="mu">${until(x)}</span></div></div>`).join("")}</div>`},
+ {n:"Kompakte Liste",w:"Eine Zeile pro Angebot: kleines Bild links, Name und Grundpreis in der Mitte, Preis und Rabatt rechts.",
+  pro:"Etwa doppelt so viele Angebote pro Bildschirm. Ideal für die Suche („Brokkoli“ über alle Läden), weil die Läden untereinander direkt vergleichbar sind.",con:"Weniger visuell, Stöbern macht weniger Spaß.",
+  r:xs=>`<div style="display:grid;gap:8px">${xs.map(x=>`<div class="t" data-i="${x.i}" tabindex="0" style="display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px">${img(x.c,"").replace('style="background','style="width:60px;height:60px;border-radius:10px;background')}<div><div class="ti">${esc(x.t)}</div><div class="mu">${esc(x.b||x.u)}</div><div style="margin-top:3px">${st(x,1)} <span class="mu">${until(x)}</span></div></div><div style="text-align:right"><div class="pr" style="font-size:18px">${eur(x.p)}</div>${x.d?`<div style="color:#e8452c;font:700 13px Inter">-${x.d}%</div>`:x.o?"":`<div class="mu">Angebot</div>`}</div></div>`).join("")}</div>`},
+ {n:"Ablauf-Ampel",w:"Der Kachelrand zeigt die Restzeit: grün für die ganze Woche, gelb für noch 1–2 Tage, rot für nur heute. Dazu ein Countdown.",
+  pro:"Du verpasst nichts: Was heute endet, fällt beim Scrollen sofort auf. Passt zur Zwei-Wochen-Planung.",con:"Viele Farben, das kann unruhig wirken, wenn viel gleichzeitig endet.",
+  r:xs=>`<div class="g2">${xs.map(x=>{const n=days(x);return `<div class="t" data-i="${x.i}" tabindex="0" style="border:3px solid ${amp(x)}">${img(x.c)}<span style="position:absolute;left:0;top:0;background:${amp(x)};color:#fff;font:700 12px Inter;padding:3px 9px;border-bottom-right-radius:10px">${n<=0?"nur heute":"noch "+(n+1)+" Tage"}</span><div style="padding:8px 10px 12px"><div class="ti">${esc(x.t)}</div><div style="display:flex;gap:6px;align-items:baseline;margin-top:6px"><span class="pr">${eur(x.p)}</span>${x.d?`<b style="color:#e8452c;font-size:13px">-${x.d}%</b>`:""}</div><div style="margin-top:4px">${st(x,1)}</div></div></div>`}).join("")}</div>`},
+ {n:"Ersparnis in Euro",w:"Statt Prozent zeigt das Badge, wie viel Geld du konkret sparst („1,20 € gespart“). Prozent steht klein daneben.",
+  pro:"Euro ist greifbarer als Prozent: 60 % auf eine 1-€-Tafel sind weniger wert als 30 % auf ein 10-€-Steak. Gleiche Logik wie der spätere Spar-Zähler in Pro.",con:"Ohne Streichpreis gibt es keine Ersparnis anzuzeigen. Das betrifft heute viele Marktguru-Angebote.",
+  r:xs=>`<div class="g2">${xs.map(x=>`<div class="t" data-i="${x.i}" tabindex="0">${img(x.c)}<div style="padding:9px 10px 12px">${save(x)?`<div style="display:inline-block;background:var(--mint);color:#0b3b22;font:700 13px Inter;padding:3px 8px;border-radius:8px">${eur(save(x))} gespart <span style="opacity:.7">· ${x.d}%</span></div>`:`<div class="mu" style="font-weight:600">Aktionspreis</div>`}<div class="ti" style="margin-top:6px">${esc(x.t)}</div><div style="display:flex;gap:6px;align-items:baseline;margin-top:6px"><span class="pr">${eur(x.p)}</span>${x.o?`<span class="old">${eur(x.o)}</span>`:""}</div><div class="mu">${st(x,1)} ${until(x)}</div></div><span class="add">+</span></div>`).join("")}</div>`},
+ {n:"Laden-Kopf",w:"Jede Kachel hat oben einen Streifen in der Farbe des Ladens, mit Name und Gültigkeit. Darunter Bild, Name, Preis.",
+  pro:"Im gemischten Feed aller Läden erkennt man den Laden schon aus dem Augenwinkel an der Farbe. Das hilft, wenn man nur in 2 Läden einkauft.",con:"Fünf Ladenfarben nebeneinander sind bunt und konkurrieren mit dem Rabatt.",
+  r:xs=>`<div class="g2">${xs.map(x=>{const [n,b,f]=S[x.s];return `<div class="t" data-i="${x.i}" tabindex="0"><div style="background:${b};color:${f};display:flex;justify-content:space-between;font:700 12px Inter;padding:5px 9px"><span>${n}</span><span style="font-weight:500">${until(x)}</span></div>${img(x.c)}<div style="padding:8px 10px 12px"><div class="ti">${esc(x.t)}</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><span class="pr">${eur(x.p)}</span>${x.d?`<b style="color:#e8452c">-${x.d}%</b>`:""}</div></div></div>`}).join("")}</div>`},
+ {n:"Dichtes Raster",w:"Drei Spalten mit kleinen Kacheln: Bild, Preis und Rabatt-Kreis. Der Name ist auf eine Zeile gekürzt.",
+  pro:"Maximaler Überblick, schnelles Scannen von sehr vielen Angeboten. Gut, wenn man schon weiß, wonach man sucht.",con:"Namen werden abgeschnitten. Auf kleinen Handys wird es eng.",
+  r:xs=>`<div class="g3">${xs.map(x=>`<div class="t" data-i="${x.i}" tabindex="0" style="border-radius:10px">${img(x.c)}${x.d?`<span style="position:absolute;right:5px;top:5px;width:36px;height:36px;border-radius:50%;background:#e8452c;color:#fff;display:grid;place-items:center;font:700 11px Inter">-${x.d}%</span>`:""}<div style="padding:6px 7px 8px"><div style="font:700 16px 'Space Grotesk'">${eur(x.p)}</div><div style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.t)}</div><div style="margin-top:3px">${st(x,1)}</div></div></div>`).join("")}</div>`},
+ {n:"Magazin",w:"Ganz oben eine große Kachel mit dem stärksten Angebot. Danach zwei Spalten wie gewohnt.",
+  pro:"Gibt dem Feed einen Einstieg und macht das Top-Angebot zum Gesprächsstoff („60 % auf Milka“). Später ideal für personalisierte Top-Deals in Pro.",con:"Die große Kachel nimmt Platz weg, der beim schnellen Suchen stört.",
+  r:xs=>{const top=[...xs].sort((a,b)=>b.d-a.d)[0];const rest=xs.filter(x=>x!==top);return `<div class="t" data-i="${top.i}" tabindex="0" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:10px">${img(top.c)}<div style="padding:12px"><div class="mu" style="font-weight:600">Top-Angebot</div><div style="font:700 34px 'Space Grotesk';color:#e8452c;line-height:1">-${top.d}%</div><div class="ti" style="margin-top:6px">${esc(top.t)}</div><div style="margin-top:6px"><span class="pr">${eur(top.p)}</span> <span class="old">${top.o?eur(top.o):""}</span></div><div style="margin-top:6px">${st(top,1)} <span class="mu">${until(top)}</span></div></div></div>${V[0].r(rest)}`}},
+ {n:"Nach Restzeit gruppiert",w:"Der Feed ist in Abschnitte geteilt: „Endet heute“, „Endet bald“, „Ganze Woche“, „Ab Donnerstag“. Darin kompakte Kacheln.",
+  pro:"Ordnet den Einkauf nach Dringlichkeit, ohne extra Farben. Die Abschnitte passen 1:1 zur geplanten Wochen-Vorschau mit nächster Woche.",con:"Innerhalb der Abschnitte nicht nach Rabatt sortiert. Starke Angebote können weiter unten liegen.",
+  r:xs=>{const grp=[["Endet heute",x=>days(x)<=0],["Ab Donnerstag",x=>pd(x.f)>TODAY],["Endet bald",x=>days(x)>0&&days(x)<=2&&pd(x.f)<=TODAY],["Ganze Woche",x=>days(x)>2&&pd(x.f)<=TODAY]];return grp.map(([h,fn])=>{const g=xs.filter(fn);return g.length?`<div class="sec">${h} · ${g.length}</div>`+V[3].r(g):""}).join("")}}
+];
+
+const chips=document.getElementById("chips"),feed=document.getElementById("feed");
+let cur=0,list=new Set(),favs=new Set();
+try{(JSON.parse(localStorage.getItem("kv-favs")||"[]")).forEach(n=>favs.add(n));const h=+location.hash.replace("#v","");if(h>=1&&h<=10)cur=h-1}catch(e){}
+function drawChips(){chips.innerHTML=V.map((v,k)=>`<button id="v${k+1}" aria-pressed="${k===cur}">${k+1} · ${esc(v.n)}${favs.has(k+1)?' <span class="star">★</span>':""}</button>`).join("")}
+function draw(){
+  const v=V[cur];
+  feed.innerHTML=v.r(D);
+  feed.querySelectorAll(".t").forEach(el=>{const i=+el.dataset.i;if(list.has(i))el.classList.add("on");const t=()=>{list.has(i)?list.delete(i):list.add(i);el.classList.toggle("on");document.getElementById("lc").textContent="Liste "+list.size};el.onclick=t;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}}});
+  document.getElementById("vt").textContent=`Variante ${cur+1}: ${v.n}`;
+  document.getElementById("vw").textContent=v.w;
+  document.getElementById("vd").innerHTML=`<dt>Vorteil</dt><dd>${esc(v.pro)}</dd><dt>Haken</dt><dd>${esc(v.con)}</dd>`;
+  const f=document.getElementById("fav");f.setAttribute("aria-pressed",favs.has(cur+1));f.textContent=favs.has(cur+1)?"★ Gemerkt":"Variante merken";
+  const p=[...favs].sort((a,b)=>a-b);
+  document.getElementById("pick").innerHTML=p.length?`Deine Auswahl: <b>${p.map(n=>n+" "+esc(V[n-1].n)).join(", ")}</b>. Schreib mir einfach diese Nummern.`:"Noch keine Variante gemerkt. Mit dem Stern-Knopf markierst du, was dir gefällt.";
+  drawChips();
+  document.getElementById("screen").scrollTop=0;
+}
+chips.onclick=e=>{const b=e.target.closest("button");if(!b)return;cur=+b.id.slice(1)-1;try{history.replaceState(null,"","#v"+(cur+1))}catch(e){}draw()};
+document.getElementById("fav").onclick=()=>{favs.has(cur+1)?favs.delete(cur+1):favs.add(cur+1);try{localStorage.setItem("kv-favs",JSON.stringify([...favs]))}catch(e){}draw()};
+addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest(".t"))return;if(e.key==="ArrowRight"){cur=(cur+1)%10;draw()}if(e.key==="ArrowLeft"){cur=(cur+9)%10;draw()}});
+draw();
+}
+</script>

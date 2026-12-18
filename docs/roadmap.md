@@ -2,6 +2,10 @@
 
 Jeder Agent: erledigte Punkte abhaken (`[x]`), neue Erkenntnisse mit Datum ergänzen.
 
+## UX-Prototyp (aktuell)
+- [x] Ganze App als klickbarer Prototyp: `docs/prototypes/app-prototyp.html` (Artefakt: https://claude.ai/artifact/UnaWPMShpQW4a1Bc6Q3qi2)
+- [ ] Ansgar klickt durch → Feedback → Iteration → erst dann Umsetzung in `apps/mobile`
+
 ## Woche 1 (ab 18.12.): Daten sauber
 - [x] Marktguru komplett raus (Scraper deaktiviert, Daten gelöscht, Altcode entfernt)
 - [x] Pflichtfelder Quelle/Stand/Referenzpreis-Typ/Card-Bedingung, tägliches Löschen abgelaufener Angebote
