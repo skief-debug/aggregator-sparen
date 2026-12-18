@@ -184,7 +184,8 @@ function tile(d){
    <div class="mu">${valid(d)}</div></div></div>`;
 }
 function entdecken(){
-  const list=filtered(), isFilter = S.cat!=="Alle"||S.week!=="beide"||S.active.join()!==S.favs.join();
+  const sameSet = (a,b) => [...a].sort().join()===[...b].sort().join();
+  const list=filtered(), isFilter = S.active.length>0 && (S.cat!=="Alle"||S.week!=="beide"||!sameSet(S.active,S.favs));
   const noNext = S.active.filter(s=>!D.some(d=>d.s===s&&d.w==="n"));
   const grp = w => list.filter(d=>d.w===w);
   const block = (h,arr) => arr.length?`<div class="sec">${h} · ${arr.length}</div><div class="grid g${S.cols}">${arr.map(tile).join("")}</div>`:"";
@@ -221,6 +222,7 @@ function bindEntdecken(){
 // ---- sheets ----
 function openSheet(html, bind){ closeSheet(); sheet=document.createElement("div"); sheet.className="ov"; sheet.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; scr.appendChild(sheet); sheet.onclick=e=>{ if(e.target===sheet) closeSheet(); }; sheet.querySelector(".x")?.addEventListener("click",closeSheet); bind&&bind(sheet); }
 function closeSheet(){ sheet?.remove(); sheet=null; }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&sheet) closeSheet(); });
 function storesSheet(){
   const html = () => `<button class="x" aria-label="Schließen">×</button><h3>Läden</h3>
    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="pill" id="onlyFav" style="background:#0B132B">Nur Favoriten</button><button class="pill" id="allSt" style="background:#0B132B">Alle verfügbaren</button></div>
