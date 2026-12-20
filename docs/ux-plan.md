@@ -44,3 +44,18 @@ Persönlicher Einkaufs-Kurator: maximale Reduktion von visuellem Rauschen. Nutze
    genaue Gesten beim Prototyp.
 7. 5 Tabs: Discovery (links) · … · Meine Suchen (Mitte) · Einkaufsliste · Menü/Account (rechts).
 8. Login/Onboarding/Paywall: nach dem UX-Umbau (siehe `docs/roadmap.md`).
+
+## Feedback Prototyp v3 (20.12.)
+- Läden-Dropdown oben: passt.
+- Kategorie-Chips müssen auch am PC seitlich scrollbar sein (Maus/Drag), nicht nur per Swipe.
+- **Mehrfachauswahl** bei Kategorien/Unterkategorien (z. B. Obst & Gemüse + TK-Pizza gleichzeitig).
+- **Meine Suchen = eigener Editor:** „Neue Suche“ → Name (z. B. „Wocheneinkauf“) → Positiv-Liste aus Produkten/Unterkategorien
+  (Nudeln, Rinderhack, TK-Gemüse, TK-Pizza …). Nur Positivfilter: Was nicht gewählt ist, erscheint nicht
+  (TK-Pizza gewählt → andere TK-Produkte bleiben weg). Öffnen = Entdecken mit diesen Filtern vorbelegt.
+- **Themen-Suche** „High Protein“: Tag-basiert (Hähnchen, Rind, Skyr, Magerquark, Harzer, Mozzarella light …) → braucht Tags aus der Kategorisierung.
+- Später: Interessen aus Ernährungs-App (z. B. Yazio-Export) als Vorlage für Meine Suchen.
+- Spalten: Standard 3; 2/3-Umschalter darf ins Menü → Einstellungen statt in die Kopfzeile.
+- Prospekte-Herz = Favorit, erscheint im Läden-Dropdown unter Favoriten.
+- Alle 5 Läden müssen drin sein (Lidl/Netto über Test-Quelle).
+- Paid-Features im Test nur simulieren.
+- Ziel: schnell **echte App auf dem Handy mit Live-Daten** testen, statt weiter nur Artefakt.
