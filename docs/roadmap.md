@@ -50,3 +50,13 @@ Jeder Agent: erledigte Punkte abhaken (`[x]`), neue Erkenntnisse mit Datum ergä
 - [ ] Konkurrenz-/UX-Analyse → Prompt: `docs/research/konkurrenz-ux-prompt.md`, Ergebnis nach `docs/research/konkurrenz-ux.md`
 - [ ] Rechtliche Prüfung Datenbeschaffung + Werbung + Login → Prompt: `docs/research/rechtliche-pruefung-prompt.md`,
       Ergebnis nach `docs/research/rechtliche-pruefung.md`
+
+## App v1.0.9 – UX-Umbau (20.12., Code fertig)
+- [x] Entdecken: Läden-Dropdown (Haken = sichtbar, Herz = Favorit), Woche (diese/nächste/beide), Kategorien + Unterkategorien mit Mehrfachauswahl, Hinweis wenn ein Markt nächste Woche noch fehlt
+- [x] Kachel 1, Standard 3 Spalten, 2/3 im Menü umschaltbar
+- [x] Meine Suchen: Editor (Name, Kategorien/Unterkategorien, eigene Begriffe, Läden), nur Positivfilter, Zähler diese/nächste Woche
+- [x] Liste: nach Markt + Woche, Abhaken, Menge, „Erledigte weg“, abgelaufene fallen raus, Gratis-Limit 20
+- [x] Menü: Pro simulieren (Test), Datenstand, Platzhalter Konto/Rechtliches
+- [x] Alle Angebote einmal laden (≈2k), Filtern auf dem Gerät → Mehrfachauswahl/Zähler sofort
+- [ ] APK-Build: Ursache = fehlendes GitHub-Secret `EXPO_TOKEN` (Expo-Konto ansgarsl). Secret setzen → Tag `v1.0.9` pushen
+- [ ] Themen-Suche „High Protein“ (braucht Tags aus der Kategorisierung)

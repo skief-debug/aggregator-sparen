@@ -1,98 +1,140 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, Alert } from 'react-native';
+// Einkaufsliste: gruppiert nach Markt, darin nach Woche. Abhaken beim Einkaufen, Menge, Löschen.
+// Abgelaufene Angebote verschwinden automatisch (pruneExpired beim Laden).
+import React, { useMemo } from 'react';
+import { View, Text, StyleSheet, SectionList, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { Image as ExpoImage } from 'expo-image';
 import * as Haptics from 'expo-haptics';
-import { useSparGatorStore } from '@/lib/store';
+import { useSparGatorStore, ShoppingListEntry, FREE_LIMITS } from '@/lib/store';
+import { euro, basePrice } from '@/lib/pricing';
+import { STORES, storeBySlug, CATEGORY_ICONS, T } from '@/lib/stores';
+import { validityLabel } from '@/components/DealCard';
 
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&q=80';
+// Monday of the current week in Berlin time, as YYYY-MM-DD
+function weekStart() {
+  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Berlin' }));
+  const diff = (today.getDay() + 6) % 7;
+  today.setDate(today.getDate() - diff);
+  return today.toLocaleDateString('sv-SE');
+}
+function addDays(iso: string, n: number) {
+  const d = new Date(`${iso}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return d.toLocaleDateString('sv-SE');
+}
 
-export default function ListenScreen() {
-  const { shoppingList, toggleChecked, updateQuantity, removeFromList, clearList } = useSparGatorStore();
+export default function ListScreen() {
+  const { shoppingList, toggleChecked, updateQuantity, removeFromList, clearList, proSimulated } = useSparGatorStore();
 
-  const handleClear = () => {
-    if (shoppingList.length === 0) return;
-    Alert.alert('Liste leeren', 'Bist du sicher, dass du alle Einträge löschen möchtest?', [
+  const sections = useMemo(() => {
+    const nextMonday = addDays(weekStart(), 7);
+    const groups = new Map<string, { title: string; color: string; week: string; data: ShoppingListEntry[] }>();
+    shoppingList.forEach((e) => {
+      const slug = e.deal.store?.slug || (e.deal as any).store_slug;
+      const next = (e.deal.valid_from || '') >= nextMonday;
+      const key = `${slug}|${next ? 'b' : 'a'}`;
+      const store = storeBySlug(slug);
+      if (!groups.has(key)) groups.set(key, { title: store?.name ?? slug, color: store?.color ?? '#334155', week: next ? 'Nächste Woche' : 'Diese Woche', data: [] });
+      groups.get(key)!.data.push(e);
+    });
+    const order = STORES.map((s) => s.slug);
+    return [...groups.entries()]
+      .sort(([a], [b]) => order.indexOf(a.split('|')[0] as any) - order.indexOf(b.split('|')[0] as any) || a.localeCompare(b))
+      .map(([key, g]) => ({ key, ...g, data: [...g.data].sort((x, y) => Number(x.checked) - Number(y.checked)) }));
+  }, [shoppingList]);
+
+  const total = shoppingList.reduce((sum, e) => sum + (e.deal.price || 0) * e.quantity, 0);
+  const open = shoppingList.filter((e) => !e.checked).length;
+  const doneCount = shoppingList.length - open;
+
+  const confirmClear = () =>
+    Alert.alert('Liste leeren?', 'Alle Einträge werden entfernt.', [
       { text: 'Abbrechen', style: 'cancel' },
-      { text: 'Leeren', style: 'destructive', onPress: () => {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-          clearList();
-        } 
-      }
+      { text: 'Leeren', style: 'destructive', onPress: clearList },
     ]);
-  };
-
-  const handleToggle = (id: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    toggleChecked(id);
-  };
-
-  const handleChangeQty = (id: string, current: number, delta: number) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (current + delta <= 0) {
-      removeFromList(id);
-    } else {
-      updateQuantity(id, current + delta);
-    }
-  };
-
-  const renderItem = ({ item }: { item: any }) => {
-    const validUrl = item.deal.image_url && item.deal.image_url.startsWith('http') ? item.deal.image_url : FALLBACK_IMAGE;
-
-    return (
-      <View style={[styles.listItem, item.checked && styles.listItemChecked]}>
-        <TouchableOpacity style={styles.checkBtn} onPress={() => handleToggle(item.id)}>
-          <Ionicons name={item.checked ? "checkmark-circle" : "ellipse-outline"} size={28} color={item.checked ? "#10B981" : "#D1D5DB"} />
-        </TouchableOpacity>
-        
-        <Image source={{ uri: validUrl }} style={[styles.itemImage, item.checked && styles.dimmed]} resizeMode="contain" />
-        
-        <View style={styles.itemInfo}>
-          <Text style={[styles.itemTitle, item.checked && styles.textStrikethrough]} numberOfLines={2}>
-            {item.deal.title}
-          </Text>
-          <View style={styles.priceRow}>
-            <Text style={[styles.itemPrice, item.checked && styles.dimmedText]}>
-              {item.deal.price?.toFixed(2).replace('.', ',')} €
-            </Text>
-            {item.deal.store && (
-              <Text style={styles.storeTag}>{item.deal.store.name}</Text>
-            )}
-          </View>
-        </View>
-        
-        <View style={styles.qtyControl}>
-          <TouchableOpacity style={styles.qtyBtn} onPress={() => handleChangeQty(item.id, item.quantity, -1)}>
-            <Ionicons name="remove" size={20} color="#111827" />
-          </TouchableOpacity>
-          <Text style={styles.qtyText}>{item.quantity}</Text>
-          <TouchableOpacity style={styles.qtyBtn} onPress={() => handleChangeQty(item.id, item.quantity, 1)}>
-            <Ionicons name="add" size={20} color="#111827" />
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  };
+  const removeDone = () => shoppingList.filter((e) => e.checked).forEach((e) => removeFromList(e.id));
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.title}>Einkaufsliste</Text>
-        <TouchableOpacity style={styles.clearButton} onPress={handleClear}>
-          <Ionicons name="trash-outline" size={24} color="#EF4444" />
-        </TouchableOpacity>
+        <View>
+          <Text style={styles.title}>Einkaufsliste</Text>
+          <Text style={styles.subtitle}>
+            {open} offen · ca. {euro(total)}{!proSimulated ? ` · ${shoppingList.length}/${FREE_LIMITS.listItems}` : ''}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {doneCount > 0 && (
+            <TouchableOpacity style={styles.headerBtn} onPress={removeDone}>
+              <Text style={styles.headerBtnText}>Erledigte weg</Text>
+            </TouchableOpacity>
+          )}
+          {shoppingList.length > 0 && (
+            <TouchableOpacity style={[styles.headerBtn, { backgroundColor: '#FEF2F2' }]} onPress={confirmClear}>
+              <Ionicons name="trash-outline" size={16} color={T.red} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
-      <FlatList
-        data={shoppingList}
-        keyExtractor={item => item.id}
-        renderItem={renderItem}
-        contentContainerStyle={styles.listContent}
+      <SectionList
+        sections={sections}
+        keyExtractor={(e) => e.id}
+        stickySectionHeadersEnabled
+        contentContainerStyle={{ paddingBottom: 40 }}
+        renderSectionHeader={({ section }) => (
+          <View style={styles.section}>
+            <View style={[styles.storeDot, { backgroundColor: section.color }]} />
+            <Text style={styles.sectionTitle}>{section.title}</Text>
+            <Text style={[styles.sectionWeek, section.week === 'Nächste Woche' && { color: T.next }]}>{section.week}</Text>
+            <Text style={styles.sectionSum}>
+              {euro(section.data.reduce((s, e) => s + (e.deal.price || 0) * e.quantity, 0))}
+            </Text>
+          </View>
+        )}
+        renderItem={({ item }) => {
+          const bp = basePrice(item.deal);
+          return (
+            <View style={[styles.item, item.checked && { opacity: 0.5 }]}>
+              <TouchableOpacity
+                hitSlop={8}
+                onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); toggleChecked(item.id); }}
+              >
+                <Ionicons name={item.checked ? 'checkmark-circle' : 'ellipse-outline'} size={28} color={item.checked ? T.accent : T.muted} />
+              </TouchableOpacity>
+              <View style={styles.thumb}>
+                {item.deal.image_url
+                  ? <ExpoImage source={{ uri: item.deal.image_url }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
+                  : <Text style={{ fontSize: 22 }}>{CATEGORY_ICONS[item.deal.category || 'Sonstiges'] || '🛒'}</Text>}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.itemTitle, item.checked && styles.strike]} numberOfLines={2}>{item.deal.title}</Text>
+                <Text style={styles.itemMeta} numberOfLines={1}>
+                  <Text style={styles.itemPrice}>{euro(item.deal.price)}</Text>
+                  {bp ? ` (${bp})` : ''} · {validityLabel(item.deal)}
+                </Text>
+              </View>
+              <View style={styles.qty}>
+                <TouchableOpacity
+                  style={styles.qtyBtn}
+                  onPress={() => (item.quantity <= 1 ? removeFromList(item.id) : updateQuantity(item.id, item.quantity - 1))}
+                >
+                  <Ionicons name={item.quantity <= 1 ? 'trash-outline' : 'remove'} size={16} color={T.text} />
+                </TouchableOpacity>
+                <Text style={styles.qtyText}>{item.quantity}</Text>
+                <TouchableOpacity style={styles.qtyBtn} onPress={() => updateQuantity(item.id, item.quantity + 1)}>
+                  <Ionicons name="add" size={16} color={T.text} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        }}
         ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <Ionicons name="cart-outline" size={64} color="#D1D5DB" />
+          <View style={styles.empty}>
+            <Ionicons name="cart-outline" size={56} color={T.border} />
             <Text style={styles.emptyTitle}>Deine Liste ist leer</Text>
-            <Text style={styles.emptyText}>Füge Angebote über das + Symbol auf der Entdecken-Seite hinzu.</Text>
+            <Text style={styles.emptyText}>Tippe in Entdecken auf das + einer Kachel. Die Liste sortiert sich nach Markt und Woche.</Text>
           </View>
         }
       />
@@ -101,41 +143,27 @@ export default function ListenScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F9FAFB' },
-  header: { 
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#F3F4F6'
-  },
-  title: { fontSize: 24, fontWeight: '900', color: '#111827', letterSpacing: -0.5 },
-  clearButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FEF2F2', alignItems: 'center', justifyContent: 'center' },
-  
-  listContent: { padding: 16, paddingBottom: 40, gap: 12 },
-  
-  listItem: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#fff', borderRadius: 16, padding: 12,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
-    borderWidth: 1, borderColor: '#F3F4F6'
-  },
-  listItemChecked: { backgroundColor: '#F9FAFB', borderColor: '#E5E7EB', shadowOpacity: 0 },
-  checkBtn: { marginRight: 12 },
-  itemImage: { width: 50, height: 50, borderRadius: 8, backgroundColor: '#fff', marginRight: 12 },
-  dimmed: { opacity: 0.5 },
-  
-  itemInfo: { flex: 1, justifyContent: 'center' },
-  itemTitle: { fontSize: 14, fontWeight: '700', color: '#111827', marginBottom: 4 },
-  textStrikethrough: { textDecorationLine: 'line-through', color: '#9CA3AF' },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  itemPrice: { fontSize: 14, fontWeight: '900', color: '#E11D48' },
-  dimmedText: { color: '#9CA3AF' },
-  storeTag: { fontSize: 11, color: '#6B7280', backgroundColor: '#F3F4F6', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
-
-  qtyControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 8, overflow: 'hidden', marginLeft: 12 },
-  qtyBtn: { width: 32, height: 32, justifyContent: 'center', alignItems: 'center' },
-  qtyText: { width: 24, textAlign: 'center', fontSize: 14, fontWeight: '700', color: '#111827' },
-  
-  emptyState: { alignItems: 'center', justifyContent: 'center', padding: 40, marginTop: 40 },
-  emptyTitle: { fontSize: 18, fontWeight: '800', color: '#374151', marginTop: 16, marginBottom: 8 },
-  emptyText: { fontSize: 14, color: '#6B7280', textAlign: 'center', lineHeight: 22 }
+  container: { flex: 1, backgroundColor: T.bg },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: T.card, borderBottomWidth: 1, borderBottomColor: T.border },
+  title: { fontSize: 22, fontWeight: '900', color: T.text },
+  subtitle: { fontSize: 12, color: T.sub, marginTop: 2 },
+  headerBtn: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: '#F3F4F6', justifyContent: 'center' },
+  headerBtnText: { fontSize: 12, fontWeight: '700', color: T.text },
+  section: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: T.bg },
+  storeDot: { width: 10, height: 10, borderRadius: 5 },
+  sectionTitle: { fontSize: 15, fontWeight: '900', color: T.text },
+  sectionWeek: { fontSize: 12, fontWeight: '700', color: T.sub },
+  sectionSum: { marginLeft: 'auto', fontSize: 12, fontWeight: '700', color: T.sub },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: T.card, marginHorizontal: 12, marginBottom: 6, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: T.border },
+  thumb: { width: 44, height: 44, borderRadius: 8, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  itemTitle: { fontSize: 14, fontWeight: '700', color: T.text },
+  strike: { textDecorationLine: 'line-through' },
+  itemMeta: { fontSize: 11, color: T.sub, marginTop: 2 },
+  itemPrice: { fontWeight: '900', color: T.text, fontSize: 13 },
+  qty: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 8 },
+  qtyBtn: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
+  qtyText: { width: 20, textAlign: 'center', fontWeight: '800', color: T.text },
+  empty: { alignItems: 'center', padding: 32, gap: 8, marginTop: 40 },
+  emptyTitle: { fontSize: 17, fontWeight: '800', color: T.text },
+  emptyText: { fontSize: 13, color: T.sub, textAlign: 'center', lineHeight: 19 },
 });

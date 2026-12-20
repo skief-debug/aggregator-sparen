@@ -120,7 +120,7 @@ export default function DealDetailScreen() {
               <DetailRow label="Kategorie" value={deal.category} />
             )}
             {deal.brand && <DetailRow label="Marke" value={deal.brand} />}
-            <DetailRow label="Quelle" value={`${deal.store?.name || (deal as any).store_name || ''}-Website`} />
+            <DetailRow label="Quelle" value={deal.data_source === 'marktguru' ? '⚠️ Test-Quelle (nicht final)' : `${deal.store?.name || (deal as any).store_name || ''}-Website`} />
             {standLabel(deal.scraped_at) ? <DetailRow label="Daten" value={standLabel(deal.scraped_at)} /> : null}
           </View>
 

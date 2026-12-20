@@ -1,91 +1,42 @@
 import { Tabs } from 'expo-router';
-import { View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import type { ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSparGatorStore } from '@/lib/store';
+import { T } from '@/lib/stores';
 
-function TabIcon({ name, label, focused }: { name: keyof typeof Ionicons.glyphMap; label: string; focused: boolean }) {
-  return (
-    <View style={{ alignItems: 'center', gap: 2, paddingTop: 4 }}>
-      <Ionicons name={name} size={24} color={focused ? '#0066FF' : '#9CA3AF'} />
-      <Text
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        style={{
-          fontSize: 10,
-          color: focused ? '#0066FF' : '#9CA3AF',
-          fontWeight: focused ? '700' : '400',
-          width: '100%',
-          textAlign: 'center',
-        }}
-      >
-        {label}
-      </Text>
-    </View>
-  );
-}
+type IconName = keyof typeof Ionicons.glyphMap;
+const icon = (on: IconName, off: IconName) =>
+  ({ focused, color }: { focused: boolean; color: ColorValue }) => <Ionicons name={focused ? on : off} size={24} color={color as string} />;
 
+// 5 Tabs (docs/ux-plan.md): Entdecken links, Meine Suchen in der Mitte, Liste, Menü ganz rechts.
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const openItems = useSparGatorStore((s) => s.shoppingList.filter((e) => !e.checked).length);
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: '#fff' },
-        headerTintColor: '#111827',
-        headerTitleStyle: { fontWeight: '800', fontSize: 18 },
-        headerShadowVisible: false,
+        headerShown: false,
+        tabBarActiveTintColor: T.accent,
+        tabBarInactiveTintColor: T.muted,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
         tabBarStyle: {
-          backgroundColor: '#fff',
-          borderTopColor: '#F3F4F6',
-          height: 60 + (insets.bottom > 0 ? insets.bottom : 8),
-          paddingBottom: insets.bottom > 0 ? insets.bottom : 8,
+          backgroundColor: T.card,
+          borderTopColor: T.border,
+          height: 58 + Math.max(insets.bottom, 8),
+          paddingBottom: Math.max(insets.bottom, 8),
+          paddingTop: 4,
         },
-        tabBarShowLabel: false,
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Entdecken',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <TabIcon name={focused ? 'home' : 'home-outline'} label="Entdecken" focused={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="prospekte"
-        options={{
-          title: 'Prospekte',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <TabIcon name={focused ? 'book' : 'book-outline'} label="Prospekte" focused={focused} />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Entdecken', tabBarIcon: icon('search', 'search-outline') }} />
+      <Tabs.Screen name="prospekte" options={{ title: 'Prospekte', tabBarIcon: icon('book', 'book-outline') }} />
+      <Tabs.Screen name="suchen" options={{ title: 'Meine Suchen', tabBarIcon: icon('bookmarks', 'bookmarks-outline') }} />
       <Tabs.Screen
         name="listen"
-        options={{
-          title: 'Einkaufsliste',
-          tabBarIcon: ({ focused }) => (
-            <TabIcon name={focused ? 'cart' : 'cart-outline'} label="Liste" focused={focused} />
-          ),
-        }}
+        options={{ title: 'Liste', tabBarIcon: icon('cart', 'cart-outline'), tabBarBadge: openItems > 0 ? openItems : undefined }}
       />
-      <Tabs.Screen
-        name="filter"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: 'Konto',
-          tabBarIcon: ({ focused }) => (
-            <TabIcon name={focused ? 'person' : 'person-outline'} label="Konto" focused={focused} />
-          ),
-        }}
-      />
+      <Tabs.Screen name="settings" options={{ title: 'Menü', tabBarIcon: icon('menu', 'menu-outline') }} />
     </Tabs>
   );
 }

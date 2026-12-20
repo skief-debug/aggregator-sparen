@@ -2,7 +2,7 @@
   "expo": {
     "name": "SparGator",
     "slug": "spargator",
-    "version": "1.0.8",
+    "version": "1.0.9",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "spargator",
@@ -22,7 +22,8 @@
         "ACCESS_NETWORK_STATE",
         "VIBRATE",
         "REQUEST_INSTALL_PACKAGES"
-      ]
+      ],
+      "versionCode": 9
     },
     "web": {
       "bundler": "metro",

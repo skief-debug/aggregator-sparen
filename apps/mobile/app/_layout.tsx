@@ -25,6 +25,7 @@ export default function RootLayout() {
             presentation: 'card',
           }}
         />
+        <Stack.Screen name="search-edit" options={{ presentation: 'modal', headerBackTitle: 'Zurück' }} />
       </Stack>
       <GithubUpdater />
     </>

@@ -45,7 +45,7 @@ Details: `supabase/README.md`. Kurz:
 - Expo / React Native unter `apps/mobile`. Liest `deals_with_store` mit dem öffentlichen Anon-Key (RLS: nur lesen).
 - Prospekte-Tab verlinkt nur auf die offiziellen Prospekt-Seiten der Händler (`app/(tabs)/prospekte.tsx`). Preisregeln: `lib/pricing.ts`.
 - Releases: Tag `v*` → GitHub Action baut APK → Auto-Updater in der App (`UPDATE_LOGIC.md`).
-  Achtung: Der Action-Schritt „Build APK (Local)“ schlägt seit 10/2026 fehl; v1.0.7/v1.0.8 wurden manuell gebaut und hochgeladen.
+  Der Action-Schritt „Build APK (Local)“ braucht das GitHub-Secret `EXPO_TOKEN` (Expo-Konto `ansgarsl`, dort liegt der Signaturschlüssel). Fehlte seit 10/2026 → alle Builds rot.
 - Backend-Änderungen (Supabase) wirken sofort, ohne App-Update.
 
 ## Zusammenarbeit mehrerer KI-Agenten

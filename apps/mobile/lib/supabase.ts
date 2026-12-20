@@ -53,6 +53,8 @@ export type Deal = {
   source_url?: string | null;
   reference_price_type?: 'lowest_30d' | 'uvp' | null;
   app_price_condition?: string | null;
+  data_source?: 'direct' | 'marktguru' | null; // 'marktguru' = test source, not for rollout
+  category_order?: number | null;
   // Joined
   store?: Store;
 };

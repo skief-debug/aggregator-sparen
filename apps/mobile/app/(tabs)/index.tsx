@@ -1,787 +1,375 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+// Entdecken: Läden-Dropdown (Haken = sichtbar, Herz = Favorit), Woche, Kategorien + Unterkategorien
+// mit Mehrfachauswahl, Suche, Kacheln (2/3 Spalten aus dem Menü), "Als Meine Suche speichern".
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Dimensions,
-  StatusBar,
-  ScrollView,
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  Image,
-  AppState,
-  TextInput,
+  View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, ActivityIndicator, Modal, Pressable,
+  TextInput, AppState, useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Image as ExpoImage } from 'expo-image';
-import { euro, hasReferencePrice, discountPct, basePrice, cardPrice } from '@/lib/pricing';
 import { Ionicons } from '@expo/vector-icons';
-import { useSparGatorStore, Category, TimingFilter, StoreSlug, Deal } from '@/lib/store';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import {
+  useSparGatorStore, applyFilters, sortDeals, subKey, ALL_STORES, Week, StoreSlug, Deal, DEFAULT_FILTERS,
+} from '@/lib/store';
+import { STORES, storeBySlug, CATEGORY_ICONS, CATEGORY_ORDER, T } from '@/lib/stores';
+import { DealCard } from '@/components/DealCard';
+import { useListToggle } from '@/lib/useListToggle';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const GRID_SPACING = 10;
-const CARD_WIDTH = (SCREEN_WIDTH - GRID_SPACING * 3) / 2;
-// Fixed card height for getItemLayout (image + details + padding)
-const CARD_IMAGE_H = CARD_WIDTH;       // 1:1 aspect ratio
-const CARD_DETAILS_H = 92;             // title(34) + price(22) + unit(16) + validity(14) + padding(6)
-const CARD_H = CARD_IMAGE_H + CARD_DETAILS_H;
-const ROW_H = CARD_H + GRID_SPACING;
-
-// ─── Store config ──────────────────────────────────────────────────────────
-const STORES = [
-  { id: 'lidl' as StoreSlug,     name: 'Lidl',     color: '#0050AA' },
-  { id: 'aldi' as StoreSlug,     name: 'Aldi',     color: '#00A3E0' },
-  { id: 'penny' as StoreSlug,    name: 'Penny',    color: '#CC0000' },
-  { id: 'kaufland' as StoreSlug, name: 'Kaufland', color: '#E10915' },
-  { id: 'netto' as StoreSlug,    name: 'Netto',    color: '#E8A700' },
+const WEEKS: { value: Week; label: string }[] = [
+  { value: 'this', label: 'Diese Woche' },
+  { value: 'next', label: 'Nächste Woche' },
+  { value: 'both', label: 'Beide' },
 ];
+const GAP = 8;
+const PAD = 12;
 
-const STORE_COLOR: Record<string, string> = Object.fromEntries(
-  STORES.map((s) => [s.id, s.color])
-);
+type Row = { type: 'header'; id: string; title: string; count: number } | { type: 'row'; id: string; items: Deal[] };
 
-// ─── Timing options ────────────────────────────────────────────────────────
-const TIMING_OPTIONS: { label: string; value: TimingFilter }[] = [
-  { label: 'Diese Woche', value: 'MO_SA' },
-  { label: 'Nächste Woche', value: 'SATURDAY_ONLY' },
-  { label: 'Alle', value: 'ALLE' },
-];
-
-// ─── Category options ─────────────────────────────────────────────────────
-const CATEGORIES: { label: string; value: Category; icon: string }[] = [
-  { label: 'Alle', value: 'Alle', icon: '🏪' },
-  { label: 'Obst & Gemüse', value: 'Obst & Gemüse', icon: '🥦' },
-  { label: 'Fleisch & Fisch', value: 'Fleisch & Fisch', icon: '🥩' },
-  { label: 'Milch & Käse', value: 'Milch & Käse', icon: '🥛' },
-  { label: 'Getränke', value: 'Getränke', icon: '🧃' },
-  { label: 'Süßes & Snacks', value: 'Süßes & Snacks', icon: '🍫' },
-  { label: 'Brot & Backwaren', value: 'Brot & Backwaren', icon: '🍞' },
-  { label: 'Tiefkühl', value: 'Tiefkühl', icon: '❄️' },
-  { label: 'Haushalt & Pflege', value: 'Haushalt & Pflege', icon: '🧴' },
-  { label: 'Non-Food', value: 'Non-Food', icon: '📦' },
-];
-
-const SUB_CATEGORIES: Record<string, string[]> = {
-  'Obst & Gemüse': ['Tomaten', 'Äpfel', 'Bananen', 'Paprika', 'Salat', 'Kartoffeln', 'Gurken', 'Beeren'],
-  'Fleisch & Fisch': ['Rind', 'Schwein', 'Hähnchen', 'Wurst', 'Fisch', 'Vegan'],
-  'Milch & Käse': ['Milch', 'Käse', 'Joghurt', 'Quark', 'Butter', 'Sahne'],
-  'Getränke': ['Wasser', 'Cola', 'Energy', 'Bier', 'Saft', 'Kaffee', 'Tee', 'Wein'],
-  'Süßes & Snacks': ['Schokolade', 'Chips', 'Eis', 'Kekse', 'Nüsse', 'Gummibärchen'],
-  'Brot & Backwaren': ['Brot', 'Brötchen', 'Toast', 'Kuchen'],
-  'Tiefkühl': ['Pizza', 'Pommes', 'Eiscreme', 'Gemüse', 'Fertiggericht'],
-  'Haushalt & Pflege': ['Waschmittel', 'Toilettenpapier', 'Duschgel', 'Zahnpasta', 'Reiniger'],
-};
-
-// ─── Utility: format validity label (outside render, no allocation per-render)
-function formatValidityLabel(
-  valid_from: string | null,
-  valid_to: string | null,
-  timing_tag: string
-): string {
-  if (!valid_to) return '';
-  const to = new Date(valid_to);
-  if (isNaN(to.getTime())) return '';
-  const d = to.getDate().toString().padStart(2, '0');
-  const m = (to.getMonth() + 1).toString().padStart(2, '0');
-  let label = `bis ${d}.${m}.`;
-  if (timing_tag === 'next_week' && valid_from) {
-    const from = new Date(valid_from);
-    if (!isNaN(from.getTime())) {
-      const fd = from.getDate().toString().padStart(2, '0');
-      const fm = (from.getMonth() + 1).toString().padStart(2, '0');
-      label = `ab ${fd}.${fm}. · ${label}`;
-    }
-  }
-  return label;
-}
-
-// ─── Deal Card ─────────────────────────────────────────────────────────────
-// Props-based (no store access) + React.memo = re-renders only when props change
-const DealCard = React.memo(({
-  deal,
-  isSaved,
-  onToggleSave,
-}: {
-  deal: Deal;
-  isSaved: boolean;
-  onToggleSave: (id: string) => void;
-}) => {
+export default function DiscoverScreen() {
   const router = useRouter();
-  const storeColor = STORE_COLOR[deal.store?.slug || (deal as any).store_slug] || '#334155';
-  const isNextWeek = deal.timing_tag === 'next_week';
-  const validityLabel = formatValidityLabel(deal.valid_from, deal.valid_to, deal.timing_tag ?? '');
-
-  return (
-    <TouchableOpacity
-      style={styles.card}
-      activeOpacity={0.85}
-      onPress={() => router.push(`/deal/${deal.id}`)}
-    >
-      {/* IMAGE */}
-      <View style={styles.imageContainer}>
-        <ExpoImage
-          source={deal.image_url ? { uri: deal.image_url } : require('@/assets/images/icon.png')}
-          style={styles.image}
-          contentFit="contain"
-          transition={100}
-          cachePolicy="memory-disk"
-        />
-
-        {/* Store badge */}
-        <View style={[styles.storeBadge, { backgroundColor: storeColor }]}>
-          <Text style={styles.storeBadgeText}>
-            {deal.store?.name || (deal as any).store_name || ''}
-          </Text>
-        </View>
-
-        {/* Next-week badge */}
-        {isNextWeek && (
-          <View style={styles.nextWeekBadge}>
-            <Text style={styles.nextWeekBadgeText}>Nächste Woche</Text>
-          </View>
-        )}
-
-        {/* Discount badge */}
-        {discountPct(deal) > 0 && (
-          <View style={styles.discountBadge}>
-            <Text style={styles.discountBadgeText}>-{discountPct(deal)}%</Text>
-          </View>
-        )}
-
-        {/* App-exclusive badge */}
-        {deal.is_app_exclusive && (
-          <View style={styles.appBadge}>
-            <Ionicons name="phone-portrait-outline" size={8} color="#fff" />
-            <Text style={styles.appBadgeText}>APP</Text>
-          </View>
-        )}
-
-        {/* Save button */}
-        <TouchableOpacity
-          style={[styles.addBtn, isSaved && styles.addBtnSaved]}
-          onPress={() => onToggleSave(deal.id)}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Ionicons
-            name={isSaved ? 'checkmark' : 'add'}
-            size={18}
-            color={isSaved ? '#fff' : '#0B132B'}
-          />
-        </TouchableOpacity>
-      </View>
-
-      {/* DETAILS */}
-      <View style={styles.cardDetails}>
-        <Text style={styles.productTitle} numberOfLines={2}>
-          {deal.title}
-        </Text>
-
-        <View style={styles.priceRow}>
-          {hasReferencePrice(deal) ? (
-            <Text style={styles.oldPrice}>{euro(deal.original_price)}</Text>
-          ) : null}
-          <Text style={styles.dealPrice}>{euro(deal.price ?? 0)}</Text>
-          {basePrice(deal) ? (
-            <Text style={styles.unitPriceText} numberOfLines={1}>({basePrice(deal)})</Text>
-          ) : null}
-        </View>
-
-        {cardPrice(deal) ? (
-          <Text style={styles.unitPriceText} numberOfLines={2}>{cardPrice(deal)}</Text>
-        ) : null}
-
-        {validityLabel ? (
-          <Text style={[styles.validityText, isNextWeek && styles.validityTextNext]}>
-            {validityLabel}
-          </Text>
-        ) : null}
-      </View>
-    </TouchableOpacity>
-  );
-});
-
-// ─── Inline Categories ────────────────────────────────────────────────────────
-const CategoryTree = React.memo(({
-  currentCat,
-  currentSub,
-  onSelectCat,
-  onSelectSub,
-}: {
-  currentCat: Category;
-  currentSub: string;
-  onSelectCat: (c: Category) => void;
-  onSelectSub: (sub: string) => void;
-}) => {
-  const subCats = currentCat && currentCat !== 'Alle' ? SUB_CATEGORIES[currentCat] || [] : [];
-  
-  return (
-    <View style={styles.categoryTreeWrapper}>
-      {/* Main Categories Row */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.categoryTreeContent}
-      >
-        {CATEGORIES.map((cat) => {
-          const active = currentCat === cat.value;
-          return (
-            <TouchableOpacity
-              key={cat.value}
-              style={[styles.treePill, active && styles.treePillActive]}
-              onPress={() => onSelectCat(cat.value)}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.treePillIcon}>{cat.icon}</Text>
-              <Text style={[styles.treePillText, active && styles.treePillTextActive]}>
-                {cat.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
-
-      {/* Subcategories Row */}
-      {subCats.length > 0 && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.categoryTreeContent, styles.subCategoryRow]}
-        >
-          {subCats.map((sub) => {
-            const active = currentSub === sub;
-            return (
-              <TouchableOpacity
-                key={sub}
-                style={[styles.treeSubPill, active && styles.treeSubPillActive]}
-                onPress={() => onSelectSub(active ? '' : sub)}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.treeSubPillText, active && styles.treeSubPillTextActive]}>
-                  {sub}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      )}
-    </View>
-  );
-});
-
-// ─── Filter Bar ────────────────────────────────────────────────────────────
-const FilterBar = React.memo(({
-  timing,
-  category,
-  hideNonFood,
-  hideJunkFood,
-  minDiscount,
-  onTimingChange,
-  onCategoryPress,
-  onNonFoodToggle,
-  onJunkFoodToggle,
-  onDiscountToggle,
-}: {
-  timing: TimingFilter;
-  category: Category;
-  hideNonFood: boolean;
-  hideJunkFood: boolean;
-  minDiscount: number;
-  onTimingChange: (t: TimingFilter) => void;
-  onCategoryPress: () => void;
-  onNonFoodToggle: () => void;
-  onJunkFoodToggle: () => void;
-  onDiscountToggle: () => void;
-}) => (
-  <View style={styles.filterBarWrapper}>
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.filterBarContent}
-    >
-      {/* Timing pills */}
-      {TIMING_OPTIONS.map((opt) => (
-        <TouchableOpacity
-          key={opt.value}
-          style={[styles.filterPill, timing === opt.value && styles.filterPillActive]}
-          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onTimingChange(opt.value); }}
-          activeOpacity={0.8}
-        >
-          <Text style={[styles.filterPillText, timing === opt.value && styles.filterPillTextActive]}>
-            {opt.label}
-          </Text>
-        </TouchableOpacity>
-      ))}
-
-      <View style={styles.filterDivider} />
-
-      {/* Min Discount toggle */}
-      <TouchableOpacity
-        style={[styles.filterPill, minDiscount > 0 && styles.filterPillActive]}
-        onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onDiscountToggle(); }}
-        activeOpacity={0.8}
-      >
-        <Text style={[styles.filterPillText, minDiscount > 0 && styles.filterPillTextActive]}>
-          {minDiscount > 0 ? `≥ ${minDiscount}% Rabatt` : '% Rabatt'}
-        </Text>
-      </TouchableOpacity>
-
-      {/* Non-Food toggle */}
-      <TouchableOpacity
-        style={[styles.filterPill, !hideNonFood && styles.filterPillActive]}
-        onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onNonFoodToggle(); }}
-        activeOpacity={0.8}
-      >
-        <Text style={[styles.filterPillText, !hideNonFood && styles.filterPillTextActive]}>
-          {hideNonFood ? 'Non-Food aus' : 'Non-Food an'}
-        </Text>
-      </TouchableOpacity>
-
-      {/* Junk Food toggle */}
-      <TouchableOpacity
-        style={[styles.filterPill, !hideJunkFood && styles.filterPillActive]}
-        onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onJunkFoodToggle(); }}
-        activeOpacity={0.8}
-      >
-        <Text style={[styles.filterPillText, !hideJunkFood && styles.filterPillTextActive]}>
-          {hideJunkFood ? 'Süßes aus' : 'Süßes an'}
-        </Text>
-      </TouchableOpacity>
-    </ScrollView>
-  </View>
-));
-
-// ─── MAIN SCREEN ───────────────────────────────────────────────────────────
-export default function MainHomeScreen() {
+  const { width } = useWindowDimensions();
   const {
-    deals,
-    isLoadingDeals,
-    isLoadingMore,
-    hasMore,
-    fetchDeals,
-    loadMoreDeals,
-    shoppingList,
-    addToList,
-    removeFromList,
-    filters,
-    setFilter,
-    totalCount,
-    favoriteStores,
+    deals, isLoadingDeals, loadError, fetchDeals, filters, setFilter, toggleCategory, toggleSubcategory,
+    resetFilters, favoriteStores, toggleFavoriteStore, columns,
   } = useSparGatorStore();
-
-  const [discountCycle, setDiscountCycle] = useState(0);
-  const DISCOUNT_STEPS = [0, 20, 40];
-
-  const sortedStores = useMemo(() => {
-    return [...STORES].sort((a, b) => {
-      const aFav = favoriteStores.includes(a.id) ? 1 : 0;
-      const bFav = favoriteStores.includes(b.id) ? 1 : 0;
-      return bFav - aFav; // favorites first
-    });
-  }, [favoriteStores]);
+  const { savedIds, toggle } = useListToggle();
+  const [storesOpen, setStoresOpen] = useState(false);
+  const [query, setQuery] = useState(filters.searchQuery);
 
   useEffect(() => {
     fetchDeals();
-
-    const subscription = AppState.addEventListener('change', (nextAppState) => {
-      if (nextAppState === 'active') {
-        fetchDeals();
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') fetchDeals(); });
+    return () => sub.remove();
   }, []);
 
-  // ✅ useMemo: savedIds Set wird nur neu aufgebaut wenn shoppingList sich ändert
-  const savedIds = useMemo(
-    () => new Set(shoppingList.map((e) => e.deal.id)),
-    [shoppingList]
+  // keep the input in sync when a saved search is opened from another tab
+  useEffect(() => { setQuery(filters.searchQuery); }, [filters.searchQuery]);
+  useEffect(() => {
+    const t = setTimeout(() => { if (query !== filters.searchQuery) setFilter('searchQuery', query); }, 250);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  // Base set for chips/counts: store + week only, so the chips show what exists
+  const base = useMemo(
+    () => applyFilters(deals, { ...DEFAULT_FILTERS, activeStores: filters.activeStores, week: filters.week, hideNonFood: false }),
+    [deals, filters.activeStores, filters.week],
   );
-
-  const handleToggleSave = useCallback((id: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const entry = shoppingList.find((e) => e.deal.id === id);
-    if (entry) {
-      removeFromList(entry.id);
-    } else {
-      const deal = deals.find((d) => d.id === id);
-      if (deal) addToList(deal);
-    }
-  }, [shoppingList, deals, addToList, removeFromList]);
-
-  const handleToggleStore = useCallback((storeId: StoreSlug) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const prev = filters.activeStores;
-    const ALL_STORES = STORES.map(s => s.id);
-    
-    let next: StoreSlug[];
-    if (prev.length === ALL_STORES.length) {
-      // Wenn aktuell alle ausgewählt sind und man einen antippt -> nur diesen einen auswählen
-      next = [storeId];
-    } else if (prev.length === 1 && prev.includes(storeId)) {
-      // Wenn nur dieser eine ausgewählt ist und man ihn abwählt -> wieder alle auswählen
-      next = ALL_STORES;
-    } else {
-      // Ansonsten normal toggeln (hinzufügen/entfernen)
-      next = prev.includes(storeId)
-        ? prev.filter((id) => id !== storeId)
-        : [...prev, storeId];
-      
-      // Falls man den letzten entfernt hat, zur Sicherheit wieder alle anzeigen
-      if (next.length === 0) {
-        next = ALL_STORES;
-      }
-    }
-    setFilter('activeStores', next);
-  }, [filters.activeStores, setFilter]);
-
-  const handleDiscountToggle = useCallback(() => {
-    const next = (discountCycle + 1) % DISCOUNT_STEPS.length;
-    setDiscountCycle(next);
-    setFilter('minDiscountPct', DISCOUNT_STEPS[next]);
-  }, [discountCycle, setFilter]);
-
-  const handleNonFoodToggle = useCallback(() => {
-    setFilter('hideNonFood', !filters.hideNonFood);
-  }, [filters.hideNonFood, setFilter]);
-
-  const handleJunkFoodToggle = useCallback(() => {
-    setFilter('hideJunkFood', !filters.hideJunkFood);
-  }, [filters.hideJunkFood, setFilter]);
-
-  // ✅ renderItem ist stabil dank useCallback + savedIds aus useMemo
-  const listData = useMemo(() => {
-    const rows = [];
-    let currentCategory: string | null = null;
-    let currentRow: Deal[] = [];
-
-    deals.forEach((deal) => {
-      if (deal.category !== currentCategory) {
-        if (currentRow.length > 0) {
-          rows.push({ type: 'row', id: `row-${currentRow[0].id}`, items: currentRow });
-          currentRow = [];
-        }
-        currentCategory = deal.category;
-        rows.push({ type: 'header', id: `header-${currentCategory}-${deal.id}`, title: currentCategory });
-      }
-
-      currentRow.push(deal);
-
-      if (currentRow.length === 2) {
-        rows.push({ type: 'row', id: `row-${currentRow[0].id}`, items: currentRow });
-        currentRow = [];
-      }
+  const catCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    base.forEach((d) => { if (!(filters.hideNonFood && d.is_non_food && d.category !== 'Non-Food')) m.set(d.category || 'Sonstiges', (m.get(d.category || 'Sonstiges') || 0) + 1); });
+    return m;
+  }, [base, filters.hideNonFood]);
+  const subChips = useMemo(() => {
+    const m = new Map<string, { key: string; label: string; n: number }>();
+    base.forEach((d) => {
+      if (!d.subcategory || !filters.categories.includes(d.category || '')) return;
+      const key = subKey(d.category, d.subcategory);
+      const e = m.get(key) || { key, label: d.subcategory, n: 0 };
+      e.n++; m.set(key, e);
     });
+    return [...m.values()].sort((a, b) => b.n - a.n);
+  }, [base, filters.categories]);
 
-    if (currentRow.length > 0) {
-      rows.push({ type: 'row', id: `row-${currentRow[0].id}`, items: currentRow });
-    }
+  const visible = useMemo(() => sortDeals(applyFilters(deals, filters)), [deals, filters]);
 
-    return rows;
-  }, [deals]);
+  const cardW = Math.floor((width - PAD * 2 - GAP * (columns - 1)) / columns);
+  const rows = useMemo(() => {
+    const out: Row[] = [];
+    let cat: string | null = null;
+    let row: Deal[] = [];
+    const counts = new Map<string, number>();
+    visible.forEach((d) => counts.set(d.category || 'Sonstiges', (counts.get(d.category || 'Sonstiges') || 0) + 1));
+    const flush = () => { if (row.length) { out.push({ type: 'row', id: `r-${row[0].id}`, items: row }); row = []; } };
+    visible.forEach((d) => {
+      const c = d.category || 'Sonstiges';
+      if (c !== cat) { flush(); cat = c; out.push({ type: 'header', id: `h-${c}`, title: c, count: counts.get(c) || 0 }); }
+      row.push(d);
+      if (row.length === columns) flush();
+    });
+    flush();
+    return out;
+  }, [visible, columns]);
 
-  const renderItem = useCallback(({ item }: { item: any }) => {
+  // Stores without offers for next week yet -> placeholder hint
+  const missingNext = useMemo(() => {
+    if (filters.week === 'this') return [];
+    const have = new Set(deals.filter((d) => d.timing_tag === 'next_week').map((d) => d.store?.slug));
+    return filters.activeStores.filter((s) => !have.has(s));
+  }, [deals, filters.week, filters.activeStores]);
+
+  const storeCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    deals.forEach((d) => {
+      const ok = filters.week === 'both' || (filters.week === 'this' ? d.timing_tag === 'current_week' : d.timing_tag === 'next_week');
+      if (ok) m.set(d.store?.slug || '', (m.get(d.store?.slug || '') || 0) + 1);
+    });
+    return m;
+  }, [deals, filters.week]);
+
+  const hasSelection = filters.categories.length > 0 || filters.subcategories.length > 0 || filters.searchQuery.trim().length > 0;
+
+  const storeLabel = filters.activeStores.length === ALL_STORES.length
+    ? 'Alle Läden'
+    : filters.activeStores.length === 1
+      ? storeBySlug(filters.activeStores[0])?.name
+      : `${filters.activeStores.length} Läden`;
+
+  const renderItem = useCallback(({ item }: { item: Row }) => {
     if (item.type === 'header') {
       return (
-        <View style={styles.listHeader}>
-          <Text style={styles.listHeaderText}>{item.title}</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>{CATEGORY_ICONS[item.title] || '🛒'} {item.title}</Text>
+          <Text style={styles.sectionCount}>{item.count}</Text>
         </View>
       );
     }
     return (
-      <View style={styles.listRow}>
-        {item.items.map((deal: Deal) => (
-          <View key={deal.id} style={styles.listRowItem}>
-            <DealCard
-              deal={deal}
-              isSaved={savedIds.has(deal.id)}
-              onToggleSave={handleToggleSave}
-            />
-          </View>
+      <View style={[styles.row, { gap: GAP }]}>
+        {item.items.map((d) => (
+          <DealCard key={d.id} deal={d} width={cardW} compact={columns === 3} isSaved={savedIds.has(d.id)} onToggleSave={toggle} />
         ))}
-        {item.items.length === 1 && <View style={styles.listRowItem} />}
       </View>
     );
-  }, [savedIds, handleToggleSave]);
-
-  // ✅ renderFooter in useCallback
-  const renderFooter = useCallback(() => {
-    if (!isLoadingMore) return null;
-    return (
-      <View style={styles.footerLoader}>
-        <ActivityIndicator size="small" color="#3B82F6" />
-      </View>
-    );
-  }, [isLoadingMore]);
-
-  // ✅ getItemLayout: keine Layout-Messungen nötig, da feste Karten-Höhe
-
-
-  const handleEndReached = useCallback(() => {
-    if (hasMore && !isLoadingMore) loadMoreDeals();
-  }, [hasMore, isLoadingMore, loadMoreDeals]);
+  }, [cardW, columns, savedIds, toggle]);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor="#0B132B" />
-
-      {/* HEADER mit Branding */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.screenTitle}>Angebote</Text>
-          {totalCount > 0 && !isLoadingDeals && (
-            <Text style={styles.screenSubtitle}>{totalCount} Angebote</Text>
-          )}
-        </View>
-
-        {/* Branding: Logo + App-Name */}
-        <View style={styles.brandingContainer}>
-          <View style={styles.brandingTextCol}>
-            <Text style={styles.brandingName}>aggreGATOR</Text>
-            <Text style={styles.brandingTagline}>Spare mehr. Schneller.</Text>
-          </View>
-          <Image
-            source={require('@/assets/logo.jpg')}
-            style={styles.brandingLogo}
-            resizeMode="contain"
-          />
-        </View>
-      </View>
-
-      {/* SEARCH BAR */}
-      <View style={{ paddingHorizontal: 16, marginBottom: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 12, paddingHorizontal: 12, height: 48 }}>
-          <Ionicons name="search" size={20} color="#9CA3AF" />
+      {/* Header: search + stores + week */}
+      <View style={styles.top}>
+        <View style={styles.searchBox}>
+          <Ionicons name="search" size={18} color={T.muted} />
           <TextInput
-            style={{ flex: 1, marginLeft: 8, fontSize: 16, color: '#111827' }}
-            placeholder="Produkt, Marke oder Kategorie suchen..."
-            placeholderTextColor="#9CA3AF"
-            value={filters.searchQuery}
-            onChangeText={(text) => setFilter('searchQuery', text)}
+            style={styles.searchInput}
+            placeholder="Suchen, z. B. Brokkoli, Steak, Paprika …"
+            placeholderTextColor={T.muted}
+            value={query}
+            onChangeText={setQuery}
             returnKeyType="search"
           />
-          {filters.searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setFilter('searchQuery', '')} style={{ padding: 4 }}>
-              <Ionicons name="close-circle" size={20} color="#9CA3AF" />
+          {query.length > 0 && (
+            <TouchableOpacity onPress={() => setQuery('')} hitSlop={8}>
+              <Ionicons name="close-circle" size={18} color={T.muted} />
             </TouchableOpacity>
           )}
         </View>
-      </View>
 
-      {/* STORE SELECTOR */}
-      <View style={styles.storeSelectorContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.storeScrollTrack}
-        >
-          {sortedStores.map((store) => {
-            const isActive = filters.activeStores.includes(store.id);
-            const isFav = favoriteStores.includes(store.id);
-            return (
+        <View style={styles.controls}>
+          <TouchableOpacity style={styles.storeBtn} onPress={() => setStoresOpen(true)}>
+            <Ionicons name="storefront-outline" size={16} color={T.text} />
+            <Text style={styles.storeBtnText} numberOfLines={1}>{storeLabel}</Text>
+            <Ionicons name="chevron-down" size={14} color={T.sub} />
+          </TouchableOpacity>
+          <View style={styles.segment}>
+            {WEEKS.map((w) => (
               <TouchableOpacity
-                key={store.id}
-                onPress={() => handleToggleStore(store.id)}
-                style={[styles.storePill, isActive && { backgroundColor: store.color, borderColor: store.color }]}
-                activeOpacity={0.8}
+                key={w.value}
+                style={[styles.segItem, filters.week === w.value && styles.segItemActive]}
+                onPress={() => { Haptics.selectionAsync(); setFilter('week', w.value); }}
               >
-                <Text style={[styles.storePillText, isActive && styles.storePillTextActive]}>
-                  {store.name} {isFav && '❤️'}
-                </Text>
+                <Text style={[styles.segText, filters.week === w.value && styles.segTextActive]}>{w.label}</Text>
               </TouchableOpacity>
-            );
-          })}
+            ))}
+          </View>
+        </View>
+
+        {/* Categories (multi-select) */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <Chip label="Alle" active={filters.categories.length === 0} onPress={() => { setFilter('categories', []); setFilter('subcategories', []); }} />
+          {CATEGORY_ORDER.filter((c) => (catCounts.get(c) || 0) > 0 || c === 'Non-Food').map((c) => (
+            <Chip
+              key={c}
+              label={`${CATEGORY_ICONS[c]} ${c}`}
+              count={catCounts.get(c) || 0}
+              active={filters.categories.includes(c)}
+              onPress={() => { Haptics.selectionAsync(); toggleCategory(c); }}
+            />
+          ))}
         </ScrollView>
+        {subChips.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            {subChips.map((s) => (
+              <Chip key={s.key} small label={s.label} count={s.n} active={filters.subcategories.includes(s.key)}
+                onPress={() => { Haptics.selectionAsync(); toggleSubcategory(s.key); }} />
+            ))}
+          </ScrollView>
+        )}
+
+        {hasSelection && (
+          <View style={styles.selectionBar}>
+            <Text style={styles.resultCount}>{visible.length} Angebote</Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TouchableOpacity onPress={resetFilters} style={styles.linkBtn}>
+                <Text style={styles.linkText}>Zurücksetzen</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => router.push('/search-edit?from=current')} style={[styles.linkBtn, styles.saveBtn]}>
+                <Ionicons name="bookmark-outline" size={13} color="#fff" />
+                <Text style={[styles.linkText, { color: '#fff' }]}>Als Meine Suche</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
       </View>
 
-      {/* CATEGORY TREE */}
-      <CategoryTree
-        currentCat={filters.activeCategory}
-        currentSub={filters.searchQuery}
-        onSelectCat={(c) => {
-          setFilter('activeCategory', c);
-          setFilter('searchQuery', ''); // Reset subcat on main cat change
-        }}
-        onSelectSub={(sub) => setFilter('searchQuery', sub)}
-      />
-
-      {/* FILTER BAR */}
-      <FilterBar
-        timing={filters.activeTiming}
-        category={filters.activeCategory}
-        hideNonFood={filters.hideNonFood}
-        hideJunkFood={filters.hideJunkFood}
-        minDiscount={filters.minDiscountPct}
-        onTimingChange={(t) => setFilter('activeTiming', t)}
-        onCategoryPress={() => {}}
-        onNonFoodToggle={handleNonFoodToggle}
-        onJunkFoodToggle={handleJunkFoodToggle}
-        onDiscountToggle={handleDiscountToggle}
-      />
-
-      {/* DEAL GRID */}
-      {isLoadingDeals ? (
-        <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color="#3B82F6" />
-          <Text style={styles.loadingText}>Angebote werden geladen…</Text>
+      {missingNext.length > 0 && (
+        <View style={styles.hint}>
+          <Ionicons name="time-outline" size={14} color={T.next} />
+          <Text style={styles.hintText}>
+            Nächste Woche noch nicht da: {missingNext.map((s) => storeBySlug(s)?.name).join(', ')} – erscheint, sobald der Prospekt online ist.
+          </Text>
         </View>
+      )}
+
+      {isLoadingDeals && deals.length === 0 ? (
+        <View style={styles.center}><ActivityIndicator size="large" color={T.accent} /><Text style={styles.muted}>Angebote werden geladen …</Text></View>
       ) : (
         <FlatList
-          data={listData}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
+          data={rows}
+          keyExtractor={(r) => r.id}
+          renderItem={renderItem}
+          contentContainerStyle={{ paddingHorizontal: PAD, paddingBottom: 40 }}
           onRefresh={fetchDeals}
           refreshing={isLoadingDeals}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.4}
-          ListFooterComponent={renderFooter}
-          renderItem={renderItem}
-          windowSize={11}
-          maxToRenderPerBatch={10}
-          initialNumToRender={10}
-          updateCellsBatchingPeriod={50}
-          removeClippedSubviews={true}
+          initialNumToRender={8}
+          windowSize={9}
+          removeClippedSubviews
           ListEmptyComponent={
-            <View style={styles.centerBox}>
-              <Text style={styles.emptyIcon}>🔍</Text>
-              <Text style={styles.emptyText}>
-                Keine Angebote für diese Auswahl gefunden.
-              </Text>
-              <TouchableOpacity
-                style={styles.resetBtn}
-                onPress={() => useSparGatorStore.getState().resetFilters()}
-              >
-                <Text style={styles.resetBtnText}>Filter zurücksetzen</Text>
+            <View style={styles.center}>
+              <Text style={{ fontSize: 36 }}>🔍</Text>
+              <Text style={styles.muted}>{loadError || 'Keine Angebote für diese Auswahl.'}</Text>
+              <TouchableOpacity style={styles.primaryBtn} onPress={loadError ? fetchDeals : resetFilters}>
+                <Text style={styles.primaryBtnText}>{loadError ? 'Erneut laden' : 'Filter zurücksetzen'}</Text>
               </TouchableOpacity>
             </View>
           }
         />
       )}
 
+      <StorePicker
+        open={storesOpen}
+        onClose={() => setStoresOpen(false)}
+        active={filters.activeStores}
+        favorites={favoriteStores}
+        onChange={(next) => setFilter('activeStores', next)}
+        onToggleFavorite={toggleFavoriteStore}
+        counts={storeCounts}
+      />
     </SafeAreaView>
   );
 }
 
-// ─── STYLES ────────────────────────────────────────────────────────────────
+function Chip({ label, active, onPress, count, small }: { label: string; active: boolean; onPress: () => void; count?: number; small?: boolean }) {
+  return (
+    <TouchableOpacity onPress={onPress} style={[styles.chip, small && styles.chipSmall, active && styles.chipActive]} activeOpacity={0.8}>
+      <Text style={[styles.chipText, small && { fontSize: 12 }, active && styles.chipTextActive]}>
+        {label}{count != null ? <Text style={[styles.chipCount, active && { color: '#D1FAE5' }]}>{`  ${count}`}</Text> : null}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+function StorePicker({
+  open, onClose, active, favorites, onChange, onToggleFavorite, counts,
+}: {
+  open: boolean; onClose: () => void; active: StoreSlug[]; favorites: string[];
+  onChange: (s: StoreSlug[]) => void; onToggleFavorite: (s: string) => void; counts: Map<string, number>;
+}) {
+  const ordered = [...STORES].sort((a, b) => Number(favorites.includes(b.slug)) - Number(favorites.includes(a.slug)));
+  const toggle = (s: StoreSlug) => {
+    Haptics.selectionAsync();
+    const next = active.includes(s) ? active.filter((x) => x !== s) : [...active, s];
+    onChange(next.length ? next : [s]); // never empty
+  };
+  return (
+    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose} />
+      <View style={styles.sheet}>
+        <View style={styles.sheetHandle} />
+        <Text style={styles.sheetTitle}>Läden</Text>
+        <Text style={styles.sheetSub}>Haken = wird angezeigt · Herz = Favorit (steht oben, auch bei Prospekte)</Text>
+        <View style={styles.quickRow}>
+          <TouchableOpacity style={styles.quickBtn} onPress={() => onChange([...ALL_STORES])}><Text style={styles.quickText}>Alle</Text></TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.quickBtn, favorites.length === 0 && { opacity: 0.4 }]}
+            disabled={favorites.length === 0}
+            onPress={() => onChange(favorites.filter((f) => ALL_STORES.includes(f as StoreSlug)) as StoreSlug[])}
+          >
+            <Text style={styles.quickText}>Nur Favoriten</Text>
+          </TouchableOpacity>
+        </View>
+        {ordered.map((s) => {
+          const on = active.includes(s.slug);
+          const fav = favorites.includes(s.slug);
+          return (
+            <View key={s.slug} style={styles.storeRow}>
+              <TouchableOpacity style={styles.storeRowMain} onPress={() => toggle(s.slug)}>
+                <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? T.accent : T.muted} />
+                <View style={[styles.storeDot, { backgroundColor: s.color }]} />
+                <Text style={styles.storeName}>{s.name}</Text>
+                {(s.slug === 'lidl' || s.slug === 'netto') && <Text style={styles.testTag}>Test</Text>}
+                <Text style={styles.storeCount}>{counts.get(s.slug) || 0}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { Haptics.selectionAsync(); onToggleFavorite(s.slug); }} hitSlop={10} style={{ padding: 6 }}>
+                <Ionicons name={fav ? 'heart' : 'heart-outline'} size={22} color={fav ? T.red : T.muted} />
+              </TouchableOpacity>
+            </View>
+          );
+        })}
+        <TouchableOpacity style={[styles.primaryBtn, { alignSelf: 'stretch', alignItems: 'center', marginTop: 12 }]} onPress={onClose}>
+          <Text style={styles.primaryBtnText}>Fertig</Text>
+        </TouchableOpacity>
+      </View>
+    </Modal>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B132B' },
-
-  // Header
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 10,
-  },
-  headerLeft: { flex: 1 },
-  screenTitle: { fontSize: 22, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.3 },
-  screenSubtitle: { fontSize: 11, color: '#64748B', marginTop: 1 },
-
-  // Branding
-  brandingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  brandingTextCol: {
-    alignItems: 'flex-end',
-  },
-  brandingName: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    letterSpacing: 0.5,
-  },
-  brandingTagline: {
-    fontSize: 9,
-    color: '#64748B',
-    fontWeight: '500',
-  },
-  brandingLogo: {
-    width: 42,
-    height: 42,
-    borderRadius: 10,
-  },
-
-  // Store selector
-  storeSelectorContainer: { borderBottomWidth: 1, borderBottomColor: '#1E293B', paddingVertical: 8 },
-  storeScrollTrack: { paddingHorizontal: 16, gap: 8 },
-  storePill: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, backgroundColor: '#1E293B', borderWidth: 1, borderColor: '#334155' },
-  storePillText: { color: '#94A3B8', fontSize: 13, fontWeight: '600' },
-  storePillTextActive: { color: '#FFFFFF', fontWeight: '800' },
-
-  // Filter bar
-  filterBarWrapper: { borderBottomWidth: 1, borderBottomColor: '#1E293B' },
-  filterBarContent: { paddingHorizontal: 16, paddingVertical: 14, gap: 8 },
-  filterPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#1E293B', borderWidth: 1, borderColor: '#334155' },
-  filterPillActive: { backgroundColor: '#3B82F6', borderColor: '#3B82F6' },
-  filterPillText: { color: '#94A3B8', fontSize: 12, fontWeight: '600' },
-  filterPillTextActive: { color: '#FFFFFF', fontWeight: '700' },
-  filterDivider: { width: 1, height: 20, backgroundColor: '#334155', alignSelf: 'center' },
-
-  // Grid & List
-  listContent: { paddingHorizontal: 16, paddingBottom: 40 },
-  listHeader: { marginTop: 16, marginBottom: 12, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: '#1E293B' },
-  listHeaderText: { color: '#F8FAFC', fontSize: 18, fontWeight: '800' },
-  listRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
-  listRowItem: { flex: 1, maxWidth: '48%' },
-
-  // Card
-  card: { width: CARD_WIDTH, backgroundColor: '#1E293B', borderRadius: 14, borderWidth: 1, borderColor: '#334155', overflow: 'hidden' },
-  imageContainer: { width: '100%', height: CARD_IMAGE_H, backgroundColor: '#FFFFFF', position: 'relative', justifyContent: 'center', alignItems: 'center', padding: 6 },
-  image: { width: '100%', height: '100%' },
-  storeBadge: { position: 'absolute', top: 6, left: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  storeBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800', textTransform: 'uppercase' },
-  nextWeekBadge: { position: 'absolute', bottom: 6, left: 6, backgroundColor: '#7C3AED', paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4 },
-  nextWeekBadgeText: { color: '#fff', fontSize: 8, fontWeight: '700' },
-  discountBadge: { position: 'absolute', top: 6, right: 6, backgroundColor: '#EF4444', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  discountBadgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' },
-  appBadge: { position: 'absolute', top: 24, left: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: '#0284C7', paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4, gap: 2 },
-  appBadgeText: { color: '#FFFFFF', fontSize: 8, fontWeight: '800' },
-  addBtn: { position: 'absolute', bottom: 6, right: 6, backgroundColor: '#F1F5F9', width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center', elevation: 2, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 2 },
-  addBtnSaved: { backgroundColor: '#16A34A' },
-
-  // Card details
-  cardDetails: { padding: 10, gap: 3 },
-  productTitle: { fontSize: 13, fontWeight: '700', color: '#F8FAFC', lineHeight: 17, minHeight: 34 },
-  priceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6, marginTop: 2 },
-  oldPrice: { fontSize: 12, color: '#64748B', textDecorationLine: 'line-through' },
-  dealPrice: { fontSize: 17, fontWeight: '900', color: '#F8FAFC' },
-  unitPriceText: { fontSize: 10, color: '#94A3B8' },
-  validityText: { fontSize: 10, color: '#64748B', marginTop: 1 },
-  validityTextNext: { color: '#A78BFA' },
-
-  // Footer loader
-  footerLoader: { paddingVertical: 20, alignItems: 'center' },
-
-  // Empty / loading
-  centerBox: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 60, gap: 12 },
-  loadingText: { color: '#64748B', fontSize: 13, marginTop: 8 },
-  emptyIcon: { fontSize: 40 },
-  emptyText: { color: '#64748B', fontSize: 14, textAlign: 'center', paddingHorizontal: 32 },
-  resetBtn: { marginTop: 8, backgroundColor: '#3B82F6', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20 },
-  resetBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-
-  // Category Tree
-  categoryTreeWrapper: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#1E293B' },
-  categoryTreeContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
-  subCategoryRow: { marginTop: 8 },
-  treePill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: '#1E293B', borderWidth: 1, borderColor: '#334155' },
-  treePillActive: { backgroundColor: '#3B82F6', borderColor: '#3B82F6' },
-  treePillIcon: { fontSize: 14 },
-  treePillText: { color: '#94A3B8', fontSize: 13, fontWeight: '600' },
-  treePillTextActive: { color: '#FFFFFF', fontWeight: '700' },
-  treeSubPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#0B132B', borderWidth: 1, borderColor: '#334155' },
-  treeSubPillActive: { backgroundColor: '#1E293B', borderColor: '#A78BFA' },
-  treeSubPillText: { color: '#94A3B8', fontSize: 11, fontWeight: '600' },
-  treeSubPillTextActive: { color: '#A78BFA', fontWeight: '700' },
+  container: { flex: 1, backgroundColor: T.bg },
+  top: { backgroundColor: T.card, paddingTop: 8, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: T.border },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: PAD, backgroundColor: '#F3F4F6', borderRadius: 12, paddingHorizontal: 12, height: 42 },
+  searchInput: { flex: 1, fontSize: 15, color: T.text },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: PAD, marginTop: 8 },
+  storeBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: T.border, borderRadius: 10, paddingHorizontal: 10, height: 34, maxWidth: 140 },
+  storeBtnText: { fontSize: 13, fontWeight: '700', color: T.text, flexShrink: 1 },
+  segment: { flex: 1, flexDirection: 'row', backgroundColor: '#F3F4F6', borderRadius: 10, padding: 2, height: 34 },
+  segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
+  segItemActive: { backgroundColor: T.card, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3, elevation: 1 },
+  segText: { fontSize: 12, color: T.sub, fontWeight: '600' },
+  segTextActive: { color: T.text, fontWeight: '800' },
+  chips: { paddingHorizontal: PAD, gap: 6, paddingTop: 8 },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: T.border },
+  chipSmall: { paddingHorizontal: 10, paddingVertical: 5 },
+  chipActive: { backgroundColor: T.accent, borderColor: T.accent },
+  chipText: { fontSize: 13, color: T.text, fontWeight: '600' },
+  chipTextActive: { color: '#fff' },
+  chipCount: { fontSize: 11, color: T.muted, fontWeight: '500' },
+  selectionBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: PAD, marginTop: 8 },
+  resultCount: { fontSize: 12, color: T.sub, fontWeight: '600' },
+  linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: '#F3F4F6' },
+  saveBtn: { backgroundColor: T.accent },
+  linkText: { fontSize: 12, fontWeight: '700', color: T.text },
+  hint: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: '#F5F3FF', paddingHorizontal: PAD, paddingVertical: 7 },
+  hintText: { flex: 1, fontSize: 12, color: '#5B21B6' },
+  sectionHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 14, marginBottom: 8 },
+  sectionTitle: { fontSize: 16, fontWeight: '800', color: T.text },
+  sectionCount: { fontSize: 12, color: T.muted },
+  row: { flexDirection: 'row', marginBottom: GAP },
+  center: { alignItems: 'center', justifyContent: 'center', paddingTop: 60, gap: 10 },
+  muted: { color: T.sub, fontSize: 14, textAlign: 'center', paddingHorizontal: 32 },
+  primaryBtn: { backgroundColor: T.accent, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12 },
+  primaryBtnText: { color: '#fff', fontWeight: '800' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
+  sheet: { backgroundColor: T.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, paddingBottom: 28 },
+  sheetHandle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: T.border, marginBottom: 10 },
+  sheetTitle: { fontSize: 18, fontWeight: '900', color: T.text },
+  sheetSub: { fontSize: 12, color: T.sub, marginTop: 2, marginBottom: 10 },
+  quickRow: { flexDirection: 'row', gap: 8, marginBottom: 6 },
+  quickBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: '#F3F4F6' },
+  quickText: { fontSize: 13, fontWeight: '700', color: T.text },
+  storeRow: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  storeRowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
+  storeDot: { width: 12, height: 12, borderRadius: 6 },
+  storeName: { fontSize: 16, fontWeight: '700', color: T.text },
+  testTag: { fontSize: 10, fontWeight: '800', color: '#92400E', backgroundColor: '#FEF3C7', paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
+  storeCount: { marginLeft: 'auto', fontSize: 12, color: T.muted, marginRight: 6 },
 });
