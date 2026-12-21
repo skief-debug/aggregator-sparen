@@ -46,7 +46,7 @@ Details: `supabase/README.md`. Kurz:
 - Prospekte-Tab verlinkt nur auf die offiziellen Prospekt-Seiten der Händler (`app/(tabs)/prospekte.tsx`). Preisregeln: `lib/pricing.ts`.
 - Releases (`UPDATE_LOGIC.md`): EAS-Build über den Expo-Connector (`@ansgarsl/spargator`, Profil `apk`, baseDirectory `apps/mobile`;
   Signaturschlüssel im Expo-Konto `ansgarsl`) → APK-Link in `apps/mobile/release.json` → Tag `v<version>` pushen →
-  GitHub Action lädt die APK und legt das Release an → Auto-Updater in der App. Agenten dürfen Releases nicht direkt anlegen (403), Tags pushen schon.
+  GitHub Action lädt die APK und legt das Release an → Auto-Updater in der App. Agenten dürfen weder Releases anlegen noch Tags pushen (beides 403) → Tag pusht der Nutzer.
 - Backend-Änderungen (Supabase) wirken sofort, ohne App-Update.
 
 ## Zusammenarbeit mehrerer KI-Agenten
