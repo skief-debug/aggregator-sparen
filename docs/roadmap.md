@@ -58,5 +58,6 @@ Jeder Agent: erledigte Punkte abhaken (`[x]`), neue Erkenntnisse mit Datum ergä
 - [x] Liste: nach Markt + Woche, Abhaken, Menge, „Erledigte weg“, abgelaufene fallen raus, Gratis-Limit 20
 - [x] Menü: Pro simulieren (Test), Datenstand, Platzhalter Konto/Rechtliches
 - [x] Alle Angebote einmal laden (≈2k), Filtern auf dem Gerät → Mehrfachauswahl/Zähler sofort
-- [ ] APK-Build: Ursache = fehlendes GitHub-Secret `EXPO_TOKEN` (Expo-Konto ansgarsl). Secret setzen → Tag `v1.0.9` pushen
+- [x] APK-Build 1.0.9 über Expo-Connector (EAS, Build 2396a9af, 21.12.) – Fixes: .npmrc legacy-peer-deps, Lockfile neu, @expo/metro-runtime + expo-asset
+- [ ] GitHub-Release v1.0.9 mit APK (Agent darf keine Releases anlegen → Nutzer) / GitHub-Action mit `EXPO_TOKEN` reparieren
 - [ ] Themen-Suche „High Protein“ (braucht Tags aus der Kategorisierung)
