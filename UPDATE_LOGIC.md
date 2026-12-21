@@ -18,23 +18,13 @@ Wenn du diese Logik in einer anderen App verwenden willst, brauchst du folgende 
 Kopiere diese Komponente in dein neues Projekt und passe oben die Variablen `GITHUB_OWNER` und `GITHUB_REPO` an. Stelle außerdem sicher, dass die Expo-Pakete `expo-file-system`, `expo-intent-launcher`, `expo-constants` und `expo-device` installiert sind.
 Außerdem muss in der `app.json` die Android-Berechtigung `REQUEST_INSTALL_PACKAGES` gesetzt sein.
 
-## 3. Der CI/CD Workflow (Wie man Updates pusht)
-Sobald du den Code geändert hast und ein Update an die Nutzer ausliefern willst, befolge diese Schritte:
+## 3. Der Release-Workflow (Wie man Updates pusht)
+1. Version in `apps/mobile/app.json` (`version` + `android.versionCode`) und `package.json` erhöhen, committen, pushen.
+2. APK per EAS bauen (Expo-Konto `ansgarsl`, Profil `apk`, Ordner `apps/mobile`) – z. B. über den Expo-Connector
+   oder `eas build -p android --profile apk`. Signaturschlüssel liegt bei Expo → Updates installieren sich ohne Neuinstallation.
+3. `apps/mobile/release.json` mit `version`, `apkUrl` (Expo-Artefakt-Link) und `notes` aktualisieren, committen, pushen.
+4. Tag pushen: `git tag v1.0.X && git push origin v1.0.X`.
+5. Die GitHub Action `.github/workflows/build-apk.yml` prüft Tag = Version, lädt die APK und legt das Release an.
+   Die App erkennt es beim nächsten Start.
 
-1. **Änderungen pushen:**
-   ```bash
-   git add .
-   git commit -m "Dein Update Text"
-   git push origin master
-   ```
-2. **APK kompilieren:**
-   Kompiliere die App (z.B. über EAS Build):
-   ```bash
-   npm run build:apk
-   ```
-3. **Release erstellen:**
-   Sobald die `.apk` fertig ist, lade sie herunter und erstelle ein neues GitHub Release. Erhöhe dabei die Versionsnummer fortlaufend (z.B. von `v1.0.0` auf `v1.0.1`):
-   ```bash
-   gh release create v1.0.1 pfad/zur/app.apk --title "v1.0.1 Update" --notes "Was wurde geändert?"
-   ```
-4. **Fertig:** Die App deiner User wird das Update beim nächsten Start erkennen und die Installation vorschlagen.
+Hinweis: Expo-Artefakt-Links laufen nach ~30 Tagen ab – Tag also zeitnah nach dem Build pushen.

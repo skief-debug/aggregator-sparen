@@ -1,12 +1,15 @@
-name: Build and Release APK
+name: Release APK
 
+# Ablauf: APK wird per EAS (Expo-Konto ansgarsl, dort liegt der Signaturschlüssel) gebaut.
+# Danach apps/mobile/release.json mit Version + APK-Link committen und Tag v<version> pushen.
+# Dieser Workflow lädt die APK und veröffentlicht sie als GitHub-Release -> Auto-Updater in der App.
 on:
   push:
     tags:
       - 'v*'
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -15,36 +18,28 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - name: Read release.json
+        id: meta
+        run: |
+          VERSION=$(jq -r .version apps/mobile/release.json)
+          APP_VERSION=$(jq -r .expo.version apps/mobile/app.json)
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" != "$TAG" ] || [ "$APP_VERSION" != "$TAG" ]; then
+            echo "Tag $TAG passt nicht zu release.json ($VERSION) / app.json ($APP_VERSION)"; exit 1
+          fi
+          echo "url=$(jq -r .apkUrl apps/mobile/release.json)" >> "$GITHUB_OUTPUT"
+          jq -r .notes apps/mobile/release.json > notes.md
 
-      - name: Setup Java
-        uses: actions/setup-java@v3
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-
-      - name: Setup Expo
-        uses: expo/expo-github-action@v8
-        with:
-          expo-version: latest
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Install Dependencies
-        working-directory: ./apps/mobile
-        run: npm install
-
-      - name: Build APK (Local)
-        working-directory: ./apps/mobile
-        run: eas build --platform android --profile apk --local --non-interactive --output spargator.apk
+      - name: Download APK
+        run: |
+          curl -fsSL --retry 3 -o spargator.apk "${{ steps.meta.outputs.url }}"
+          file spargator.apk | grep -q "Android package" || { echo "Download ist keine APK"; exit 1; }
+          ls -la spargator.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: apps/mobile/spargator.apk
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: SparGator ${{ github.ref_name }}
+          body_path: notes.md
+          files: spargator.apk
+          make_latest: true
