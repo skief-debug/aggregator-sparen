@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
 import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
 import { useSparGatorStore, ShoppingListEntry, FREE_LIMITS } from '@/lib/store';
 import { euro, basePrice } from '@/lib/pricing';
 import { STORES, storeBySlug, CATEGORY_ICONS, T } from '@/lib/stores';
@@ -25,6 +26,7 @@ function addDays(iso: string, n: number) {
 }
 
 export default function ListScreen() {
+  const router = useRouter();
   const { shoppingList, toggleChecked, updateQuantity, removeFromList, clearList, proSimulated } = useSparGatorStore();
 
   const sections = useMemo(() => {
@@ -103,6 +105,7 @@ export default function ListScreen() {
               >
                 <Ionicons name={item.checked ? 'checkmark-circle' : 'ellipse-outline'} size={28} color={item.checked ? T.accent : T.muted} />
               </TouchableOpacity>
+              <TouchableOpacity style={styles.open} activeOpacity={0.7} onPress={() => router.push(`/deal/${item.deal.id}`)} accessibilityLabel={`${item.deal.title} öffnen`}>
               <View style={styles.thumb}>
                 {item.deal.image_url
                   ? <ExpoImage source={{ uri: item.deal.image_url }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
@@ -115,6 +118,7 @@ export default function ListScreen() {
                   {bp ? ` (${bp})` : ''} · {validityLabel(item.deal)}
                 </Text>
               </View>
+              </TouchableOpacity>
               <View style={styles.qty}>
                 <TouchableOpacity
                   style={styles.qtyBtn}
@@ -147,7 +151,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: T.card, borderBottomWidth: 1, borderBottomColor: T.border },
   title: { fontSize: 22, fontWeight: '900', color: T.text },
   subtitle: { fontSize: 12, color: T.sub, marginTop: 2 },
-  headerBtn: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: '#F3F4F6', justifyContent: 'center' },
+  headerBtn: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: T.bg, justifyContent: 'center' },
   headerBtnText: { fontSize: 12, fontWeight: '700', color: T.text },
   section: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: T.bg },
   storeDot: { width: 10, height: 10, borderRadius: 5 },
@@ -155,12 +159,13 @@ const styles = StyleSheet.create({
   sectionWeek: { fontSize: 12, fontWeight: '700', color: T.sub },
   sectionSum: { marginLeft: 'auto', fontSize: 12, fontWeight: '700', color: T.sub },
   item: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: T.card, marginHorizontal: 12, marginBottom: 6, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: T.border },
+  open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   thumb: { width: 44, height: 44, borderRadius: 8, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   itemTitle: { fontSize: 14, fontWeight: '700', color: T.text },
   strike: { textDecorationLine: 'line-through' },
   itemMeta: { fontSize: 11, color: T.sub, marginTop: 2 },
   itemPrice: { fontWeight: '900', color: T.text, fontSize: 13 },
-  qty: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 8 },
+  qty: { flexDirection: 'row', alignItems: 'center', backgroundColor: T.bg, borderRadius: 8 },
   qtyBtn: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
   qtyText: { width: 20, textAlign: 'center', fontWeight: '800', color: T.text },
   empty: { alignItems: 'center', padding: 32, gap: 8, marginTop: 40 },

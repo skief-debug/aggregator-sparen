@@ -14,8 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSparGatorStore } from '@/lib/store';
-
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&q=80';
+import { storeBySlug, CATEGORY_ICONS, T } from '@/lib/stores';
 
 export default function DealDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,7 +23,8 @@ export default function DealDetailScreen() {
   const [imageError, setImageError] = useState(false);
   const [reported, setReported] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
-  const deal = deals.find((d) => d.id === id);
+  // Fallback to the list entry, so items on the list stay openable even if they are no longer in the loaded feed
+  const deal = deals.find((d) => d.id === id) ?? shoppingList.find((e) => e.deal.id === id)?.deal;
   const isInList = shoppingList.some((e) => e.deal.id === id);
 
   if (!deal) {
@@ -46,24 +46,26 @@ export default function DealDetailScreen() {
     setReported(error ? 'error' : 'sent');
   };
     
-  const validUrl = deal.image_url && deal.image_url.startsWith('http') ? deal.image_url : FALLBACK_IMAGE;
+  const validUrl = deal.image_url && deal.image_url.startsWith('http') ? deal.image_url : null;
+  const store = storeBySlug(storeSlug);
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* Product Image Section */}
         <View style={styles.imageContainer}>
-          <Image
-            source={{ uri: imageError ? FALLBACK_IMAGE : validUrl }}
-            style={styles.image}
-            resizeMode="contain"
-            onError={() => setImageError(true)}
-          />
+          {validUrl && !imageError ? (
+            <Image source={{ uri: validUrl }} style={styles.image} resizeMode="contain" onError={() => setImageError(true)} />
+          ) : (
+            <View style={[styles.image, styles.placeholder]}>
+              <Text style={{ fontSize: 96 }}>{CATEGORY_ICONS[deal.category || 'Sonstiges'] || '🛒'}</Text>
+            </View>
+          )}
           {/* Badges Overlay */}
           <View style={styles.imageBadges}>
-            <View style={[styles.storeBadge, { backgroundColor: deal.store?.primary_color || '#111' }]}>
-              <Text style={[styles.storeBadgeText, { color: deal.store?.text_color || '#fff' }]}>
-                {deal.store?.name}
+            <View style={[styles.storeBadge, { backgroundColor: store?.color || deal.store?.primary_color || T.text }]}>
+              <Text style={[styles.storeBadgeText, { color: store?.text || deal.store?.text_color || '#fff' }]}>
+                {store?.name || deal.store?.name}
               </Text>
             </View>
             {discountPct(deal) > 0 && (
@@ -167,7 +169,7 @@ function DetailRow({ label, value, highlight }: { label: string; value: string; 
   return (
     <View style={styles.detailRow}>
       <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={[styles.detailValue, highlight && { color: '#E11D48' }]}>
+      <Text style={[styles.detailValue, highlight && { color: T.red }]}>
         {value}
       </Text>
     </View>
@@ -186,21 +188,22 @@ const formatDate = (dateStr: string) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
-  error: { color: '#111827', textAlign: 'center', marginTop: 40 },
+  container: { flex: 1, backgroundColor: T.bg },
+  error: { color: T.text, textAlign: 'center', marginTop: 40 },
   scroll: { paddingBottom: 120 },
 
   imageContainer: {
     backgroundColor: '#fff',
     position: 'relative',
     borderBottomWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: T.border,
   },
   image: {
     width: '100%',
     height: 320,
     backgroundColor: '#fff',
   },
+  placeholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: T.bg },
   imageBadges: {
     position: 'absolute',
     top: 16,
@@ -216,23 +219,23 @@ const styles = StyleSheet.create({
   },
   storeBadgeText: { fontSize: 13, fontWeight: '800' },
   discountBadge: {
-    backgroundColor: '#FBBF24',
+    backgroundColor: T.red,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 2,
   },
-  discountBadgeText: { color: '#000', fontSize: 13, fontWeight: '900' },
+  discountBadgeText: { color: '#fff', fontSize: 13, fontWeight: '900' },
 
   infoContainer: { padding: 20 },
   title: {
-    color: '#111827',
+    color: T.text,
     fontSize: 24,
     fontWeight: '900',
     marginBottom: 6,
     letterSpacing: -0.5,
   },
-  subtitle: { color: '#6B7280', fontSize: 16, marginBottom: 24 },
+  subtitle: { color: T.sub, fontSize: 16, marginBottom: 24 },
 
   priceBlock: {
     backgroundColor: '#fff',
@@ -241,27 +244,27 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 2,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: T.border,
   },
-  price: { color: '#E11D48', fontSize: 36, fontWeight: '900', letterSpacing: -1 },
+  price: { color: T.text, fontSize: 36, fontWeight: '900', letterSpacing: -1 },
   priceDetails: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', marginTop: 4, marginBottom: 12 },
   originalPrice: {
-    color: '#9CA3AF',
+    color: T.muted,
     fontSize: 15,
     textDecorationLine: 'line-through',
     fontWeight: '500'
   },
-  grundpreis: { color: '#6B7280', fontSize: 15 },
+  grundpreis: { color: T.sub, fontSize: 15 },
   savingsBadge: {
-    backgroundColor: '#FFF1F2',
+    backgroundColor: T.accentSoft,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: '#FECDD3',
+    borderColor: T.accentSoft,
   },
-  savingsText: { color: '#E11D48', fontWeight: '800', fontSize: 13 },
+  savingsText: { color: T.accent, fontWeight: '800', fontSize: 13 },
 
   tagsRow: {
     flexDirection: 'row',
@@ -270,26 +273,26 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   tag: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: T.bg,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: T.border,
   },
-  tagText: { color: '#2563EB', fontSize: 13, fontWeight: '700' },
+  tagText: { color: T.sub, fontSize: 13, fontWeight: '700' },
 
-  sourceBox: { marginTop: 16, padding: 16, borderRadius: 16, backgroundColor: '#fff', gap: 10 },
-  sourceLink: { color: '#2563EB', fontWeight: '700', fontSize: 15 },
-  sourceNote: { color: '#6B7280', fontSize: 13, lineHeight: 18 },
+  sourceBox: { marginTop: 16, padding: 16, borderRadius: 16, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, gap: 10 },
+  sourceLink: { color: T.accent, fontWeight: '700', fontSize: 15 },
+  sourceNote: { color: T.sub, fontSize: 13, lineHeight: 18 },
   reportBtn: { minHeight: 44, justifyContent: 'center' },
-  reportText: { color: '#B91C1C', fontWeight: '700', fontSize: 15 },
+  reportText: { color: T.red, fontWeight: '700', fontSize: 15 },
   detailsCard: {
     backgroundColor: '#fff',
     borderRadius: 16,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: T.border,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.03, shadowRadius: 8, elevation: 1,
   },
   detailRow: {
@@ -297,10 +300,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: T.border,
   },
-  detailLabel: { color: '#6B7280', fontSize: 15 },
-  detailValue: { color: '#111827', fontWeight: '700', fontSize: 15 },
+  detailLabel: { color: T.sub, fontSize: 15 },
+  detailValue: { color: T.text, fontWeight: '700', fontSize: 15 },
 
   bottomBar: {
     position: 'absolute',
@@ -311,18 +314,18 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     backgroundColor: '#fff',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: T.border,
     shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 10,
   },
   addButton: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: T.accent,
     flexDirection: 'row',
     padding: 16,
     borderRadius: 100,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#3B82F6', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
+    shadowColor: T.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
   },
-  addButtonActive: { backgroundColor: '#10B981', shadowColor: '#10B981' },
+  addButtonActive: { backgroundColor: T.next, shadowColor: T.next },
   addButtonText: { color: '#fff', fontWeight: '800', fontSize: 18 },
 });

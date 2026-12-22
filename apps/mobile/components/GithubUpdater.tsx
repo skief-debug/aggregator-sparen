@@ -169,7 +169,7 @@ export default function GithubUpdater() {
 
           {isDownloading ? (
             <View style={styles.progressContainer}>
-              <ActivityIndicator size="large" color="#0a7ea4" />
+              <ActivityIndicator size="large" color="#16A34A" />
               <Text style={styles.progressText}>
                 {Math.round(downloadProgress * 100)}% geladen
               </Text>
@@ -238,14 +238,14 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 16,
     fontWeight: '600',
-    color: '#0a7ea4',
+    color: '#16A34A',
   },
   buttonColumn: {
     gap: 10,
     marginTop: 8,
   },
   primaryButton: {
-    backgroundColor: '#0a7ea4',
+    backgroundColor: '#16A34A',
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 10,

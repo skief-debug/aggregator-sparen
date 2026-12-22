@@ -6,6 +6,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useSparGatorStore } from '@/lib/store';
+import { storeBySlug, T } from '@/lib/stores';
 
 type Retailer = { slug: string; name: string; color: string; url: string; note?: string };
 
@@ -26,7 +27,7 @@ export default function ProspekteScreen() {
     const isFav = favoriteStores.includes(r.slug);
     return (
       <View style={styles.row}>
-        <View style={[styles.dot, { backgroundColor: r.color }]} />
+        <View style={[styles.dot, { backgroundColor: storeBySlug(r.slug as any)?.color ?? r.color }]} />
         <TouchableOpacity style={styles.rowMain} onPress={() => Linking.openURL(r.url)} accessibilityRole="link">
           <Text style={styles.name}>{r.name}</Text>
           <Text style={styles.sub}>Prospekt auf der {r.name}-Website öffnen</Text>
@@ -36,9 +37,9 @@ export default function ProspekteScreen() {
           style={styles.heart}
           accessibilityLabel={isFav ? `${r.name} aus Favoriten entfernen` : `${r.name} favorisieren`}
         >
-          <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={isFav ? '#E11D48' : '#94A3B8'} />
+          <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={isFav ? '#E11D48' : T.muted} />
         </TouchableOpacity>
-        <Ionicons name="open-outline" size={18} color="#94A3B8" />
+        <Ionicons name="open-outline" size={18} color={T.muted} />
       </View>
     );
   };
@@ -66,17 +67,17 @@ export default function ProspekteScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B132B' },
+  container: { flex: 1, backgroundColor: T.bg },
   scroll: { padding: 16, paddingBottom: 40 },
-  h1: { color: '#F8FAFC', fontSize: 28, fontWeight: '900', marginBottom: 6 },
-  lead: { color: '#94A3B8', fontSize: 15, marginBottom: 16 },
-  section: { color: '#CBD5E1', fontSize: 13, fontWeight: '700', marginTop: 8, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#1C2541', borderRadius: 14, paddingHorizontal: 14, minHeight: 64, marginBottom: 8 },
+  h1: { color: T.text, fontSize: 22, fontWeight: '900', marginBottom: 4 },
+  lead: { color: T.sub, fontSize: 13, marginBottom: 16, lineHeight: 19 },
+  section: { color: T.sub, fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 8, marginBottom: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: T.card, borderRadius: 12, borderWidth: 1, borderColor: T.border, paddingHorizontal: 14, minHeight: 64, marginBottom: 8 },
   dot: { width: 12, height: 12, borderRadius: 6 },
   rowMain: { flex: 1, paddingVertical: 12 },
-  name: { color: '#F8FAFC', fontSize: 16, fontWeight: '800' },
-  sub: { color: '#94A3B8', fontSize: 13, marginTop: 2 },
+  name: { color: T.text, fontSize: 16, fontWeight: '800' },
+  sub: { color: T.sub, fontSize: 13, marginTop: 2 },
   heart: { padding: 10 },
-  divider: { height: 1, backgroundColor: '#334155', marginVertical: 12 },
-  note: { color: '#64748B', fontSize: 12, marginTop: 20, lineHeight: 17 },
+  divider: { height: 1, backgroundColor: T.border, marginVertical: 12 },
+  note: { color: T.muted, fontSize: 12, marginTop: 20, lineHeight: 17 },
 });

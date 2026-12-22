@@ -1,18 +1,18 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Colors } from '@/constants/Colors';
+import { T } from '@/lib/stores';
 import GithubUpdater from '../components/GithubUpdater';
 
 export default function RootLayout() {
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: Colors.surface },
-          headerTintColor: Colors.textPrimary,
-          headerTitleStyle: { fontWeight: '700', color: Colors.textPrimary },
-          contentStyle: { backgroundColor: Colors.background },
+          headerStyle: { backgroundColor: T.card },
+          headerTintColor: T.text,
+          headerTitleStyle: { fontWeight: '800', color: T.text },
+          contentStyle: { backgroundColor: T.bg },
           headerShadowVisible: false,
         }}
       >
@@ -20,12 +20,12 @@ export default function RootLayout() {
         <Stack.Screen
           name="deal/[id]"
           options={{
-            title: 'Deal Details',
+            title: 'Angebot',
             headerBackTitle: 'Zurück',
             presentation: 'card',
           }}
         />
-        <Stack.Screen name="search-edit" options={{ presentation: 'modal', headerBackTitle: 'Zurück' }} />
+        <Stack.Screen name="search-edit" options={{ title: 'Meine Suche', presentation: 'modal', headerBackTitle: 'Zurück' }} />
       </Stack>
       <GithubUpdater />
     </>
