@@ -1,6 +1,6 @@
 {
-  "version": "1.0.9",
-  "easBuildId": "2396a9af-9f96-497a-8eba-b3e292318c5e",
-  "apkUrl": "https://expo.dev/artifacts/eas/p7nSVGrXQAm8MMjSc3VyTwx-GUsFqIcv9OTwkUEpZ0g.apk",
-  "notes": "Neuer Entdecken-Tab (Läden-Dropdown mit Favoriten, Wochenwahl, Mehrfachauswahl Kategorien), Meine Suchen mit Editor, Liste nach Markt/Woche, Menü mit Kachelgröße und Pro-Simulation. Lidl/Netto über Test-Quelle – nicht für Store-Release."
+  "version": "1.0.10",
+  "easBuildId": "246c4bbd-59dc-486c-9cf0-999e762e95e1",
+  "apkUrl": "https://expo.dev/artifacts/eas/ULlXt6st8HlVHz-8T4SQtWZ6ohPQo9BpiVcpqxYrMW0.apk",
+  "notes": "Einheitlich helles Design auf allen Seiten (auch Prospekte und Angebots-Detail). Einträge auf der Einkaufsliste lassen sich antippen und öffnen das Angebot. Enthält alles aus 1.0.9 (Entdecken, Meine Suchen, Liste nach Markt/Woche). Lidl/Netto über Test-Quelle – nicht für Store-Release."
 }
