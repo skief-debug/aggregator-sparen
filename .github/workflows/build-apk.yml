@@ -1,10 +1,17 @@
 name: Release APK
 
 # Ablauf: APK wird per EAS (Expo-Konto ansgarsl, dort liegt der Signaturschlüssel) gebaut.
-# Danach apps/mobile/release.json mit Version + APK-Link committen und Tag v<version> pushen.
-# Dieser Workflow lädt die APK und veröffentlicht sie als GitHub-Release -> Auto-Updater in der App.
+# Danach apps/mobile/release.json mit Version + APK-Link auf master pushen.
+# Dieser Workflow legt dann Tag v<version> + GitHub-Release mit der APK an -> Auto-Updater in der App.
+# (Auch ein manuell gepushter Tag v* löst ihn aus.)
+# Hinweis: Damit veröffentlicht jede Änderung an release.json auf master ein Update.
+# Vor echten Nutzern / Store-Launch wieder auf manuelle Freigabe umstellen.
 on:
   push:
+    branches: [master]
+    paths:
+      - 'apps/mobile/release.json'
+      - '.github/workflows/build-apk.yml'
     tags:
       - 'v*'
 
@@ -20,26 +27,39 @@ jobs:
 
       - name: Read release.json
         id: meta
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(jq -r .version apps/mobile/release.json)
           APP_VERSION=$(jq -r .expo.version apps/mobile/app.json)
-          TAG="${GITHUB_REF_NAME#v}"
-          if [ "$VERSION" != "$TAG" ] || [ "$APP_VERSION" != "$TAG" ]; then
-            echo "Tag $TAG passt nicht zu release.json ($VERSION) / app.json ($APP_VERSION)"; exit 1
+          if [ "$VERSION" != "$APP_VERSION" ]; then
+            echo "release.json ($VERSION) passt nicht zu app.json ($APP_VERSION)"; exit 1
           fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "$VERSION" ]; then
+            echo "Tag $GITHUB_REF_NAME passt nicht zu release.json ($VERSION)"; exit 1
+          fi
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v$VERSION existiert schon – nichts zu tun."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "url=$(jq -r .apkUrl apps/mobile/release.json)" >> "$GITHUB_OUTPUT"
           jq -r .notes apps/mobile/release.json > notes.md
 
       - name: Download APK
+        if: steps.meta.outputs.skip != 'true'
         run: |
           curl -fsSL --retry 3 -o spargator.apk "${{ steps.meta.outputs.url }}"
           file spargator.apk | grep -q "Android package" || { echo "Download ist keine APK"; exit 1; }
           ls -la spargator.apk
 
       - name: Create GitHub Release
+        if: steps.meta.outputs.skip != 'true'
         uses: softprops/action-gh-release@v2
         with:
-          name: SparGator ${{ github.ref_name }}
+          tag_name: v${{ steps.meta.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: SparGator v${{ steps.meta.outputs.version }}
           body_path: notes.md
           files: spargator.apk
           make_latest: true

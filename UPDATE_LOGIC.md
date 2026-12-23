@@ -23,8 +23,9 @@ Außerdem muss in der `app.json` die Android-Berechtigung `REQUEST_INSTALL_PACKA
 2. APK per EAS bauen (Expo-Konto `ansgarsl`, Profil `apk`, Ordner `apps/mobile`) – z. B. über den Expo-Connector
    oder `eas build -p android --profile apk`. Signaturschlüssel liegt bei Expo → Updates installieren sich ohne Neuinstallation.
 3. `apps/mobile/release.json` mit `version`, `apkUrl` (Expo-Artefakt-Link) und `notes` aktualisieren, committen, pushen.
-4. Tag pushen: `git tag v1.0.X && git push origin v1.0.X`.
-5. Die GitHub Action `.github/workflows/build-apk.yml` prüft Tag = Version, lädt die APK und legt das Release an.
-   Die App erkennt es beim nächsten Start.
+4. Fertig: Der Push von `release.json` auf `master` startet `.github/workflows/build-apk.yml`. Die Action prüft
+   release.json = app.json, lädt die APK, legt Tag `v1.0.X` + Release an. Die App erkennt es beim nächsten Start.
+   (Ein manuell gepushter Tag `v*` funktioniert auch. Gibt es das Release schon, passiert nichts.)
+   ⚠️ Jede Änderung an release.json auf master veröffentlicht ein Update – vor echten Nutzern wieder auf manuelle Freigabe umstellen.
 
 Hinweis: Expo-Artefakt-Links laufen nach ~30 Tagen ab – Tag also zeitnah nach dem Build pushen.

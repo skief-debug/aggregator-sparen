@@ -45,8 +45,9 @@ Details: `supabase/README.md`. Kurz:
 - Expo / React Native unter `apps/mobile`. Liest `deals_with_store` mit dem öffentlichen Anon-Key (RLS: nur lesen).
 - Prospekte-Tab verlinkt nur auf die offiziellen Prospekt-Seiten der Händler (`app/(tabs)/prospekte.tsx`). Preisregeln: `lib/pricing.ts`.
 - Releases (`UPDATE_LOGIC.md`): EAS-Build über den Expo-Connector (`@ansgarsl/spargator`, Profil `apk`, baseDirectory `apps/mobile`;
-  Signaturschlüssel im Expo-Konto `ansgarsl`) → APK-Link in `apps/mobile/release.json` → Tag `v<version>` pushen →
-  GitHub Action lädt die APK und legt das Release an → Auto-Updater in der App. Agenten dürfen weder Releases anlegen noch Tags pushen (beides 403) → Tag pusht der Nutzer.
+  Signaturschlüssel im Expo-Konto `ansgarsl`) → APK-Link in `apps/mobile/release.json` → Push auf `master` →
+  GitHub Action legt Tag + Release an → Auto-Updater in der App. (Agenten dürfen Tags/Releases nicht direkt anlegen, 403;
+  der Nutzer hat am 23.12. freigegeben, dass die Action das übernimmt – nur für die private Testphase, vor echten Nutzern wieder manuell.)
 - Backend-Änderungen (Supabase) wirken sofort, ohne App-Update.
 
 ## Zusammenarbeit mehrerer KI-Agenten
