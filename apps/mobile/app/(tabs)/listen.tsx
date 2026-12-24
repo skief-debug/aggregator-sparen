@@ -1,7 +1,7 @@
 // Einkaufsliste: gruppiert nach Markt, darin nach Woche. Abhaken beim Einkaufen, Menge, Löschen.
 // Abgelaufene Angebote verschwinden automatisch (pruneExpired beim Laden).
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, SectionList, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, SectionList, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
@@ -27,7 +27,21 @@ function addDays(iso: string, n: number) {
 
 export default function ListScreen() {
   const router = useRouter();
-  const { shoppingList, toggleChecked, updateQuantity, removeFromList, clearList, proSimulated } = useSparGatorStore();
+  const { shoppingList: fullList, toggleChecked, updateQuantity, removeFromList, clearList, proSimulated, listStores, setListStores } = useSparGatorStore();
+
+  // Markt-Filter: z. B. nur Lidl, wenn man gerade im Lidl steht. Leer = alle Märkte.
+  const slugOf = (e: ShoppingListEntry) => (e.deal.store?.slug || (e.deal as any).store_slug) as string;
+  const listStoreSlugs = useMemo(() => {
+    const present = new Set(fullList.map(slugOf));
+    return STORES.filter((st) => present.has(st.slug));
+  }, [fullList]);
+  const activeStores = listStores.filter((x) => listStoreSlugs.some((st) => st.slug === x));
+  const shoppingList = activeStores.length ? fullList.filter((e) => activeStores.includes(slugOf(e))) : fullList;
+  const toggleListStore = (slug: string) => {
+    Haptics.selectionAsync();
+    if (activeStores.includes(slug)) setListStores(activeStores.filter((x) => x !== slug));
+    else setListStores([...activeStores, slug]);
+  };
 
   const sections = useMemo(() => {
     const nextMonday = addDays(weekStart(), 7);
@@ -63,7 +77,7 @@ export default function ListScreen() {
         <View>
           <Text style={styles.title}>Einkaufsliste</Text>
           <Text style={styles.subtitle}>
-            {open} offen · ca. {euro(total)}{!proSimulated ? ` · ${shoppingList.length}/${FREE_LIMITS.listItems}` : ''}
+            {open} offen · ca. {euro(total)}{!proSimulated ? ` · ${fullList.length}/${FREE_LIMITS.listItems}` : ''}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -72,13 +86,36 @@ export default function ListScreen() {
               <Text style={styles.headerBtnText}>Erledigte weg</Text>
             </TouchableOpacity>
           )}
-          {shoppingList.length > 0 && (
+          {fullList.length > 0 && (
             <TouchableOpacity style={[styles.headerBtn, { backgroundColor: '#FEF2F2' }]} onPress={confirmClear}>
               <Ionicons name="trash-outline" size={16} color={T.red} />
             </TouchableOpacity>
           )}
         </View>
       </View>
+
+      {listStoreSlugs.length > 1 && (
+        <View style={styles.filterBar}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+            <TouchableOpacity
+              style={[styles.chip, activeStores.length === 0 && styles.chipOn]}
+              onPress={() => { Haptics.selectionAsync(); setListStores([]); }}
+            >
+              <Text style={[styles.chipText, activeStores.length === 0 && styles.chipTextOn]}>Alle ({fullList.filter((e) => !e.checked).length})</Text>
+            </TouchableOpacity>
+            {listStoreSlugs.map((st) => {
+              const on = activeStores.includes(st.slug);
+              const n = fullList.filter((e) => slugOf(e) === st.slug && !e.checked).length;
+              return (
+                <TouchableOpacity key={st.slug} style={[styles.chip, on && { backgroundColor: st.color, borderColor: st.color }]} onPress={() => toggleListStore(st.slug)}>
+                  {!on && <View style={[styles.storeDot, { backgroundColor: st.color }]} />}
+                  <Text style={[styles.chipText, on && { color: st.text }]}>{st.name} ({n})</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       <SectionList
         sections={sections}
@@ -134,13 +171,17 @@ export default function ListScreen() {
             </View>
           );
         }}
-        ListEmptyComponent={
+        ListEmptyComponent={fullList.length > 0 ? (
+          <View style={styles.empty}>
+            <Text style={styles.emptyText}>Für diesen Markt ist nichts auf der Liste.</Text>
+          </View>
+        ) : (
           <View style={styles.empty}>
             <Ionicons name="cart-outline" size={56} color={T.border} />
             <Text style={styles.emptyTitle}>Deine Liste ist leer</Text>
             <Text style={styles.emptyText}>Tippe in Entdecken auf das + einer Kachel. Die Liste sortiert sich nach Markt und Woche.</Text>
           </View>
-        }
+        )}
       />
     </SafeAreaView>
   );
@@ -153,6 +194,12 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 12, color: T.sub, marginTop: 2 },
   headerBtn: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: T.bg, justifyContent: 'center' },
   headerBtnText: { fontSize: 12, fontWeight: '700', color: T.text },
+  filterBar: { backgroundColor: T.card, borderBottomWidth: 1, borderBottomColor: T.border },
+  filterRow: { paddingHorizontal: 12, paddingVertical: 8, gap: 8 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: T.border, backgroundColor: T.card },
+  chipOn: { backgroundColor: T.text, borderColor: T.text },
+  chipText: { fontSize: 13, fontWeight: '700', color: T.text },
+  chipTextOn: { color: '#fff' },
   section: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: T.bg },
   storeDot: { width: 10, height: 10, borderRadius: 5 },
   sectionTitle: { fontSize: 15, fontWeight: '900', color: T.text },

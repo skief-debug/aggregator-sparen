@@ -186,6 +186,10 @@ type SparGatorStore = {
   columns: 2 | 3;
   setColumns: (c: 2 | 3) => void;
 
+  // Einkaufsliste: Markt-Filter (leer = alle Märkte)
+  listStores: string[];
+  setListStores: (slugs: string[]) => void;
+
   proSimulated: boolean; // test switch only, no billing
   setProSimulated: (v: boolean) => void;
 
@@ -298,6 +302,9 @@ export const useSparGatorStore = create<SparGatorStore>()(
       columns: 3,
       setColumns: (c) => set({ columns: c }),
 
+      listStores: [],
+      setListStores: (slugs) => set({ listStores: slugs }),
+
       proSimulated: false,
       setProSimulated: (v) => set({ proSimulated: v }),
 
@@ -315,6 +322,7 @@ export const useSparGatorStore = create<SparGatorStore>()(
         shoppingList: s.shoppingList,
         favoriteStores: s.favoriteStores,
         columns: s.columns,
+        listStores: s.listStores,
         proSimulated: s.proSimulated,
         userZipCode: s.userZipCode,
       }),
