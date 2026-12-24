@@ -1,6 +1,6 @@
 {
-  "version": "1.0.10",
-  "easBuildId": "246c4bbd-59dc-486c-9cf0-999e762e95e1",
-  "apkUrl": "https://expo.dev/artifacts/eas/ULlXt6st8HlVHz-8T4SQtWZ6ohPQo9BpiVcpqxYrMW0.apk",
-  "notes": "Einheitlich helles Design auf allen Seiten (auch Prospekte und Angebots-Detail). Einträge auf der Einkaufsliste lassen sich antippen und öffnen das Angebot. Enthält alles aus 1.0.9 (Entdecken, Meine Suchen, Liste nach Markt/Woche). Lidl/Netto über Test-Quelle – nicht für Store-Release."
+  "version": "1.0.11",
+  "easBuildId": "ad4fed6d-797a-42cf-8b51-8d073aa8ac77",
+  "apkUrl": "https://expo.dev/artifacts/eas/-O5Bs7F2FrnOeJBHgxNkXi9cT5EbmjRhjgymOdCtPaQ.apk",
+  "notes": "Neu: Markt-Filter in der Einkaufsliste (z. B. nur Lidl, andere Märkte wieder dazuschalten). Dazu aus 1.0.10: einheitlich helles Design, Listen-Einträge öffnen das Angebot. Lidl/Netto über Test-Quelle – nicht für Store-Release."
 }
